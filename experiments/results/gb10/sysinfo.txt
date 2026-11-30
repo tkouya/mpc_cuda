@@ -1,0 +1,100 @@
+== date
+2026-12-01T01:36:12+09:00
+== uname
+Linux gb10 7.0.0-1019-nvidia #19~24.04.2-Ubuntu SMP PREEMPT_DYNAMIC Sun Sep  6 18:35:11 UTC 2 aarch64 aarch64 aarch64 GNU/Linux
+== nvidia-smi
+Tue Dec  1 01:36:12 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   41C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A           30185      G   /usr/lib/xorg/Xorg                      275MiB |
+|    0   N/A  N/A           31025      G   /usr/bin/gnome-shell                    175MiB |
++-----------------------------------------------------------------------------------------+
+index, name, memory.total [MiB], driver_version
+0, NVIDIA GB10, [N/A], 580.178.04
+== nvcc
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+== gcc
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+== cpu
+アーキテクチャ:                      aarch64
+CPU 操作モード:                      64-bit
+バイト順序:                          Little Endian
+CPU:                                 20
+オンラインになっている CPU のリスト: 0-19
+ベンダー ID:                         ARM
+モデル名:                            Cortex-X925
+モデル:                              1
+コアあたりのスレッド数:              1
+ソケットあたりのコア数:              10
+ソケット数:                          1
+ステッピング:                        r0p1
+周波数ブースト:                      使用しない
+CPU スケーリング MHz:                100%
+CPU 最大 MHz:                        3900.0000
+CPU 最小 MHz:                        1378.0000
+BogoMIPS:                            2000.00
+フラグ:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt
+モデル名:                            Cortex-A725
+モデル:                              1
+コアあたりのスレッド数:              1
+ソケットあたりのコア数:              10
+ソケット数:                          1
+ステッピング:                        r0p1
+CPU スケーリング MHz:                100%
+CPU 最大 MHz:                        2808.0000
+CPU 最小 MHz:                        338.0000
+BogoMIPS:                            2000.00
+フラグ:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt
+L1d キャッシュ:                      1.3 MiB (20 インスタンス)
+L1i キャッシュ:                      1.3 MiB (20 インスタンス)
+L2 キャッシュ:                       25 MiB (20 インスタンス)
+L3 キャッシュ:                       24 MiB (2 インスタンス)
+NUMA ノード数:                       1
+NUMA ノード 0 CPU:                   0-19
+脆弱性 Gather data sampling:         Not affected
+脆弱性 Ghostwrite:                   Not affected
+脆弱性 Indirect target selection:    Not affected
+脆弱性 Itlb multihit:                Not affected
+脆弱性 L1tf:                         Not affected
+脆弱性 Mds:                          Not affected
+脆弱性 Meltdown:                     Not affected
+脆弱性 Mmio stale data:              Not affected
+脆弱性 Old microcode:                Not affected
+脆弱性 Reg file data sampling:       Not affected
+脆弱性 Retbleed:                     Not affected
+脆弱性 Spec rstack overflow:         Not affected
+脆弱性 Spec store bypass:            Mitigation; Speculative Store Bypass disabled via prctl
+脆弱性 Spectre v1:                   Mitigation; __user pointer sanitization
+脆弱性 Spectre v2:                   Mitigation; CSV2, BHB
+脆弱性 Srbds:                        Not affected
+脆弱性 Tsa:                          Not affected
+脆弱性 Tsx async abort:              Not affected
+脆弱性 Vmscape:                      Not affected
+== mem
+               total        used        free      shared  buff/cache   available
+Mem:             121           5         105           0          12         116
+Swap:             15           0          15
+== env
+MACHINE=gb10
+CUDA_ARCH=sm_121
+GMP_PREFIX=/usr/local
+CUDA_HOME=/usr/local/cuda

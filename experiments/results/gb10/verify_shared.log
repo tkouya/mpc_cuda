@@ -1,0 +1,285 @@
+=== pass shared, 1 x 1 threads
+# full-significand verification of cu_mpfr/cu_mpc
+# reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 (system build, 20 OpenMP threads, TLS=1)
+# port: MPFR 4.2.2, MPC 1.4.1 (mini-gmp)
+# launch: 1 blocks x 1 threads, arena slab 2 MB, stack 256 KB, heap 1024 MB
+# seed 20261130, scale 0.25, machine gb10
+
+pass     row              class                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith        bit_runs                 1605        0        0        0        0        0
+shared   mpc_arith        exp_range                 198        0        0        0        0        0
+shared   mpc_arith        mixed_prec               1033        0        0        0        0        0
+shared   mpc_arith        random                   1626        0        0        0        0        0
+shared   mpc_arith        special                   540        0        0        0        0        0
+shared   mpc_elem         bit_runs                 1983        0        0        0        0        0
+shared   mpc_elem         large_arg                 961        0        0        0        0        0
+shared   mpc_elem         mixed_prec                930        0        0        0        0        0
+shared   mpc_elem         random                   3970        0        0        0        0        0
+shared   mpc_elem         special                  1045        0        0        0        0        0
+shared   mpc_elem         tiny_arg                 1020        0        0        0        0        0
+shared   mpfr_arith       bit_runs                 4116        0        0        0        0        0
+shared   mpfr_arith       exact_or_midpoint        5956        0        0        0        0        0
+shared   mpfr_arith       exp_range                1606        0        0        0        0        0
+shared   mpfr_arith       mixed_prec               4091        0        0        0        0        0
+shared   mpfr_arith       random                   4107        0        0        0        0        0
+shared   mpfr_arith       special                  2111        0        0        0        0        0
+shared   mpfr_arith_rndf  bit_runs                  591        0        0        0        0        0
+shared   mpfr_arith_rndf  exact_or_midpoint         887        0        0        0        0        0
+shared   mpfr_arith_rndf  exp_range                 240        0        0        0        0        0
+shared   mpfr_arith_rndf  mixed_prec                616        0        0        0        0        0
+shared   mpfr_arith_rndf  random                    549        0        0        0        0        0
+shared   mpfr_arith_rndf  special                   310        0        0        0        0        0
+shared   mpfr_elem        bit_runs                 2311        0        0        0        0        0
+shared   mpfr_elem        large_arg                 770        0        0        0        0        0
+shared   mpfr_elem        mixed_prec               1506        0        0        0        0        0
+shared   mpfr_elem        random                   3014        0        0        0        0        0
+shared   mpfr_elem        special                   795        0        0        0        0        0
+shared   mpfr_elem        tiny_arg                 1513        0        0        0        0        0
+
+pass     row                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith              5002        0        0        0        0        0
+shared   mpc_elem               9909        0        0        0        0        0
+shared   mpfr_arith            21987        0        0        0        0        0
+shared   mpfr_arith_rndf        3193        0        0        0        0        0
+shared   mpfr_elem              9909        0        0        0        0        0
+GPU kernel time, pass shared: 75958.2 ms
+
+RESULT: all per-thread-state passes agree with the reference
+=== pass shared, 1 x 2 threads
+# full-significand verification of cu_mpfr/cu_mpc
+# reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 (system build, 20 OpenMP threads, TLS=1)
+# port: MPFR 4.2.2, MPC 1.4.1 (mini-gmp)
+# launch: 1 blocks x 2 threads, arena slab 2 MB, stack 256 KB, heap 1024 MB
+# seed 20261130, scale 0.25, machine gb10
+  MISMATCH pass=shared row=mpfr_arith class=mixed_prec op=add prec=1024 rnd=U emin=0 emax=0 FLAGS
+      in  [1024] = -0x1.779483781438ebfc4fdccff6b2a3cb1899e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      in  [63] = 0xc.e49bd2ad1494c94p-56
+      gpu [1024] = -0x1.779483781438ebfb819312cbe15a7e8499e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      ref [1024] = -0x1.779483781438ebfb819312cbe15a7e8499e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpc_arith class=special op=cmul prec=128 rnd=D,Z emin=0 emax=0 FLAGS
+      in  [128] = inf
+      in  [128] = -0x0p+0
+      in  [128] = -0x7.fc000fffffffffff1ffff803ffffep-4
+      in  [128] = -0x1p+0
+      gpu [128] = -inf
+      ref [128] = -inf
+      gpu [128] = -inf
+      ref [128] = -inf
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpfr_arith class=exact_or_midpoint op=mul prec=257 rnd=U emin=0 emax=0 FLAGS
+      in  [203] = -0x4.df76db9c0831442a2364520c36a2f989a9711ff9072357c8bp-20
+      in  [55] = 0xa.2d3cc0f023504p+16
+      gpu [257] = -0x3.1971484b9882673a2121bf2394f779748253571b4c99ae4743ebc61f9b4b92cp+0
+      ref [257] = -0x3.1971484b9882673a2121bf2394f779748253571b4c99ae4743ebc61f9b4b92cp+0
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpc_elem class=random op=ctan prec=128 rnd=A,Z emin=0 emax=0 FLAGS
+      in  [128] = 0x6.4fd355a579ae80e9820fc7f2f0c411bp-8
+      in  [128] = -0xc.e20d56c5635585bb5ec08c1d6747e43p-4
+      in  [128] = 0xc.1fc9754ccca2ff8e51e54e328e9963bp-4
+      in  [128] = -0xa.23d5e9d410e166d4031d2c4a9c5de97p-8
+      gpu [128] = 0x3.810ededa4e743c525924dff6ae6d4e3p-8
+      ref [128] = 0x3.810ededa4e743c525924dff6ae6d4e3p-8
+      gpu [128] = -0xa.aca82bca6fc7d05d121d475ff064557p-4
+      ref [128] = -0xa.aca82bca6fc7d05d121d475ff064557p-4
+      ternary gpu=5 ref=5   flags gpu=0xc ref=0x8
+  MISMATCH pass=shared row=mpc_arith class=special op=cmul prec=2 rnd=A,D emin=0 emax=0 FLAGS
+      in  [2] = -0x4p+52
+      in  [2] = inf
+      in  [2] = nan
+      in  [2] = -0x4p-8
+      gpu [2] = inf
+      ref [2] = inf
+      gpu [2] = nan
+      ref [2] = nan
+      ternary gpu=0 ref=0   flags gpu=0xc ref=0x4
+  MISMATCH pass=shared row=mpc_elem class=random op=clog prec=53 rnd=A,N emin=0 emax=0 FLAGS
+      in  [53] = -0x4.41806edb29464p-8
+      in  [53] = -0x1.9b885a26a7859p+0
+      in  [53] = -0x5.868f0e2b91a3cp-4
+      in  [53] = -0x1.263652f661746p-4
+      gpu [53] = 0x7.98a27ac13d418p-4
+      ref [53] = 0x7.98a27ac13d418p-4
+      gpu [53] = -0x1.94c56cb730aa6p+0
+      ref [53] = -0x1.94c56cb730aa6p+0
+      ternary gpu=5 ref=5   flags gpu=0xc ref=0x8
+  MISMATCH pass=shared row=mpfr_elem class=bit_runs op=cos prec=64 rnd=A emin=0 emax=0 FLAGS
+      in  [64] = 0xf.e0007e001fffbffp+0
+      in  [2] = 0x0p+0
+      gpu [64] = -0xf.c6fc5ed3eb5e604p-4
+      ref [64] = -0xf.c6fc5ed3eb5e604p-4
+      ternary gpu=-1 ref=-1   flags gpu=0xa ref=0x8
+  MISMATCH pass=shared row=mpfr_elem class=bit_runs op=cos prec=512 rnd=U emin=0 emax=0 FLAGS
+      in  [512] = 0x3.ffc0000000000003ffffffffffffffffffffffffffffffe000000000000000000000000001ffffffffffffffffffffffffffffffp-8
+      in  [2] = 0x0p+0
+      gpu [512] = 0xf.ff8010a9ffa91c5bbbd675f9df8683ad900e17afbeccd7a3392cba95dbf565c8a84de07a1877958188183a29ed0ec255abc535d9fb85d06c95ab21bcb905591p-4
+      ref [512] = 0xf.ff8010a9ffa91c5bbbd675f9df8683ad900e17afbeccd7a3392cba95dbf565c8a84de07a1877958188183a29ed0ec255abc535d9fb85d06c95ab21bcb905591p-4
+      ternary gpu=1 ref=1   flags gpu=0xc ref=0x8
+
+pass     row              class                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith        bit_runs                 1605        0        0      146        0        0
+shared   mpc_arith        exp_range                 198        0        0       24        0        0
+shared   mpc_arith        mixed_prec               1033        0        0      167        0        0
+shared   mpc_arith        random                   1626        0        0       62        0        0
+shared   mpc_arith        special                   540        0        0      354        0        0
+shared   mpc_elem         bit_runs                 1983        0        0       95        0        0
+shared   mpc_elem         large_arg                 961        0        0       45        0        0
+shared   mpc_elem         mixed_prec                930        0        0       58        0        0
+shared   mpc_elem         random                   3970        0        0      196        0        0
+shared   mpc_elem         special                  1045        0        0      385        0        0
+shared   mpc_elem         tiny_arg                 1020        0        0       50        0        0
+shared   mpfr_arith       bit_runs                 4116        0        0      461        0        0
+shared   mpfr_arith       exact_or_midpoint        5956        0        0     1301        0        0
+shared   mpfr_arith       exp_range                1606        0        0      228        0        0
+shared   mpfr_arith       mixed_prec               4091        0        0      530        0        0
+shared   mpfr_arith       random                   4107        0        0      350        0        0
+shared   mpfr_arith       special                  2111        0        0     1003        0        0
+shared   mpfr_arith_rndf  bit_runs                  591        0        0        0        0        0
+shared   mpfr_arith_rndf  exact_or_midpoint         887        0        0        0        0        0
+shared   mpfr_arith_rndf  exp_range                 240        0        0        0        0        0
+shared   mpfr_arith_rndf  mixed_prec                616        0        0        0        0        0
+shared   mpfr_arith_rndf  random                    549        0        0        0        0        0
+shared   mpfr_arith_rndf  special                   310        0        0        0        0        0
+shared   mpfr_elem        bit_runs                 2311        0        0       86        0        0
+shared   mpfr_elem        large_arg                 770        0        0       28        0        0
+shared   mpfr_elem        mixed_prec               1506        0        0       57        0        0
+shared   mpfr_elem        random                   3014        0        0      115        0        0
+shared   mpfr_elem        special                   795        0        0      237        0        0
+shared   mpfr_elem        tiny_arg                 1513        0        0       61        0        0
+
+pass     row                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith              5002        0        0      753        0        0
+shared   mpc_elem               9909        0        0      829        0        0
+shared   mpfr_arith            21987        0        0     3873        0        0
+shared   mpfr_arith_rndf        3193        0        0        0        0        0
+shared   mpfr_elem              9909        0        0      584        0        0
+GPU kernel time, pass shared: 75842.6 ms
+
+RESULT: all per-thread-state passes agree with the reference
+=== pass shared, 1 x 32 threads
+# full-significand verification of cu_mpfr/cu_mpc
+# reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 (system build, 20 OpenMP threads, TLS=1)
+# port: MPFR 4.2.2, MPC 1.4.1 (mini-gmp)
+# launch: 1 blocks x 32 threads, arena slab 2 MB, stack 256 KB, heap 1024 MB
+# seed 20261130, scale 0.25, machine gb10
+  MISMATCH pass=shared row=mpfr_arith class=mixed_prec op=add prec=1024 rnd=U emin=0 emax=0 FLAGS
+      in  [1024] = -0x1.779483781438ebfc4fdccff6b2a3cb1899e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      in  [63] = 0xc.e49bd2ad1494c94p-56
+      gpu [1024] = -0x1.779483781438ebfb819312cbe15a7e8499e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      ref [1024] = -0x1.779483781438ebfb819312cbe15a7e8499e321fa93ff522664b48497e0e91da8f8bb1b4e08837585a8c5422363330a46342c644d8b667f4bdea27f0cf38a860f0c4d1bef787f550c92d6bd7f4e91baa79f14f0dd1a24e78f4ce9a5c436aa99003237268afff1fc9b7c62e9e86e6003d7d259681eb8daa0bc53a006aac4c1eb1cp+12
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpc_elem class=special op=casin prec=1024 rnd=A,U emin=0 emax=0 FLAGS
+      in  [1024] = 0x0p+0
+      in  [1024] = 0x0p+0
+      in  [1024] = -0x0p+0
+      in  [1024] = -inf
+      gpu [1024] = 0x0p+0
+      ref [1024] = 0x0p+0
+      gpu [1024] = 0x0p+0
+      ref [1024] = 0x0p+0
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpfr_arith class=exp_range op=mul prec=2 rnd=Z emin=0 emax=0 FLAGS
+      in  [2] = -0x4p+536870908
+      in  [2] = -0x6p+536870908
+      gpu [2] = 0x1.8p+1073741820
+      ref [2] = 0x1.8p+1073741820
+      ternary gpu=0 ref=0   flags gpu=0x8 ref=0x0
+  MISMATCH pass=shared row=mpc_arith class=special op=cmul prec=128 rnd=D,Z emin=0 emax=0 FLAGS
+      in  [128] = inf
+      in  [128] = -0x0p+0
+      in  [128] = -0x7.fc000fffffffffff1ffff803ffffep-4
+      in  [128] = -0x1p+0
+      gpu [128] = -inf
+      ref [128] = -inf
+      gpu [128] = -inf
+      ref [128] = -inf
+      ternary gpu=0 ref=0   flags gpu=0xc ref=0x0
+  MISMATCH pass=shared row=mpc_elem class=bit_runs op=csinh prec=128 rnd=Z,D emin=0 emax=0 FLAGS
+      in  [128] = 0x3.ffffffffe30000001ffffe00001ffffp-4
+      in  [128] = -0x1.fffffffe1fffe000078003ff807ffffep-4
+      in  [128] = 0x3.ff0000001fc00000200000fffffffffcp+4
+      in  [128] = 0x1.0000000007f001fffc1ffffffffff87ep-4
+      gpu [128] = 0x4.02a0817805cd76f99bed4c22dbdfa788p-4
+      ref [128] = 0x4.02a0817805cd76f99bed4c22dbdfa788p-4
+      gpu [128] = -0x2.0eb598d97046d001a5edf8b1cc05c9e8p-4
+      ref [128] = -0x2.0eb598d97046d001a5edf8b1cc05c9e8p-4
+      ternary gpu=10 ref=10   flags gpu=0xc ref=0x8
+  MISMATCH pass=shared row=mpc_arith class=bit_runs op=csub prec=65 rnd=Z,N emin=0 emax=0 FLAGS
+      in  [2048] = -0x7.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffp+32
+      in  [65] = 0x1.ffffff000000000fp-8
+      in  [65] = 0xf.fe000ff800203fcp+0
+      in  [64] = -0xf.ffe01ff00007fffp-32
+      gpu [65] = -0x8.0000000ffe000ff8p+32
+      ref [65] = -0x8.0000000ffe000ff8p+32
+      gpu [65] = 0x2.00000effe01ff01p-8
+      ref [65] = 0x2.00000effe01ff01p-8
+      ternary gpu=5 ref=5   flags gpu=0xc ref=0x8
+  MISMATCH pass=shared row=mpfr_elem class=random op=sinh prec=512 rnd=U emin=0 emax=0 FLAGS
+      in  [512] = 0x3.1f9a5e34557dd9e8b2dc7220dc4cac3984edf48b1f9e1ddf869c10fd9ec971f7e7bb3e27dcbd9b2e527927a6b2668901a2d9fd965d32e1e5e66c36aaa1eadc38p+0
+      in  [2] = 0x0p+0
+      gpu [512] = 0xb.571e9ca4f7ccb89738705cea0f459dfcf398e06cfef18802483eeb0af155f5710481fbdd2ae45c2c91f8ccfe6069c2faf6e5b27e33014d97d001b864511e932p+0
+      ref [512] = 0xb.571e9ca4f7ccb89738705cea0f459dfcf398e06cfef18802483eeb0af155f5710481fbdd2ae45c2c91f8ccfe6069c2faf6e5b27e33014d97d001b864511e932p+0
+      ternary gpu=1 ref=1   flags gpu=0xc ref=0x8
+  MISMATCH pass=shared row=mpfr_elem class=large_arg op=cosh prec=1024 rnd=D emin=0 emax=0 FLAGS
+      in  [1024] = -0x7.ffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8p+8
+      in  [2] = 0x0p+0
+      gpu [1024] = 0x3.1d8e94b415c3693b84f2b486fdc422b1ba8907f1c0fa2e5f6175d5b175855bf33cb632db89a33eae138bd48ce9b30f8d4137fa4c89a10916ea44e4a8cd8f31c60c4193de807c238098d105862fa3e7706013d6d818a1cd4e4b67c4dedfe63827503b618f5f29b328f64ad515d8da53e72f712b905bfc698485cd653eb4f7c474p+2952
+      ref [1024] = 0x3.1d8e94b415c3693b84f2b486fdc422b1ba8907f1c0fa2e5f6175d5b175855bf33cb632db89a33eae138bd48ce9b30f8d4137fa4c89a10916ea44e4a8cd8f31c60c4193de807c238098d105862fa3e7706013d6d818a1cd4e4b67c4dedfe63827503b618f5f29b328f64ad515d8da53e72f712b905bfc698485cd653eb4f7c474p+2952
+      ternary gpu=-1 ref=-1   flags gpu=0xc ref=0x8
+
+pass     row              class                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith        bit_runs                 1605        0        0     1229        0        0
+shared   mpc_arith        exp_range                 198        0        0      154        0        0
+shared   mpc_arith        mixed_prec               1033        0        0      817        0        0
+shared   mpc_arith        random                   1626        0        0     1218        0        0
+shared   mpc_arith        special                   540        0        0      509        0        0
+shared   mpc_elem         bit_runs                 1983        0        0     1480        0        0
+shared   mpc_elem         large_arg                 961        0        0      716        0        0
+shared   mpc_elem         mixed_prec                930        0        0      735        0        0
+shared   mpc_elem         random                   3970        0        0     2963        0        0
+shared   mpc_elem         special                  1045        0        0      892        0        0
+shared   mpc_elem         tiny_arg                 1020        0        0      784        0        0
+shared   mpfr_arith       bit_runs                 4116        0        0     2793        0        0
+shared   mpfr_arith       exact_or_midpoint        5956        0        0     4517        0        0
+shared   mpfr_arith       exp_range                1606        0        0     1105        0        0
+shared   mpfr_arith       mixed_prec               4091        0        0     2886        0        0
+shared   mpfr_arith       random                   4107        0        0     2750        0        0
+shared   mpfr_arith       special                  2111        0        0     2020        0        0
+shared   mpfr_arith_rndf  bit_runs                  591        0        0        0        0        0
+shared   mpfr_arith_rndf  exact_or_midpoint         887        0        0        0        0        0
+shared   mpfr_arith_rndf  exp_range                 240        0        0        0        0        0
+shared   mpfr_arith_rndf  mixed_prec                616        0        0        0        0        0
+shared   mpfr_arith_rndf  random                    549        0        0        0        0        0
+shared   mpfr_arith_rndf  special                   310        0        0        0        0        0
+shared   mpfr_elem        bit_runs                 2311        0        0     1442        0        0
+shared   mpfr_elem        large_arg                 770        0        0      498        0        0
+shared   mpfr_elem        mixed_prec               1506        0        0      960        0        0
+shared   mpfr_elem        random                   3014        0        0     1910        0        0
+shared   mpfr_elem        special                   795        0        0      663        0        0
+shared   mpfr_elem        tiny_arg                 1513        0        0      985        0        0
+
+pass     row                   cases    value  ternary    flags range ref_wrong
+shared   mpc_arith              5002        0        0     3927        0        0
+shared   mpc_elem               9909        0        0     7570        0        0
+shared   mpfr_arith            21987        0        0    16071        0        0
+shared   mpfr_arith_rndf        3193        0        0        0        0        0
+shared   mpfr_elem              9909        0        0     6458        0        0
+GPU kernel time, pass shared: 72568.2 ms
+
+RESULT: all per-thread-state passes agree with the reference
+=== pass shared, 32 x 256 threads
+vf_gpu_run: kernel failed: unspecified launch failure
+GPU run failed (pass shared, row -1, offset 0)
+# full-significand verification of cu_mpfr/cu_mpc
+# reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 (system build, 20 OpenMP threads, TLS=1)
+# port: MPFR 4.2.2, MPC 1.4.1 (mini-gmp)
+# launch: 32 blocks x 256 threads, arena slab 2 MB, stack 256 KB, heap 1024 MB
+# seed 20261130, scale 0.25, machine gb10
+=== pass sharedrange, 32 x 256 threads
+vf_gpu_run: kernel failed: unspecified launch failure
+GPU run failed (pass sharedrange, row -1, offset 0)
+# full-significand verification of cu_mpfr/cu_mpc
+# reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 (system build, 20 OpenMP threads, TLS=1)
+# port: MPFR 4.2.2, MPC 1.4.1 (mini-gmp)
+# launch: 32 blocks x 256 threads, arena slab 2 MB, stack 256 KB, heap 1024 MB
+# seed 20261130, scale 0.25, machine gb10

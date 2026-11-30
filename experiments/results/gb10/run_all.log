@@ -1,0 +1,15 @@
+[01:36:12] BEGIN lib
+[01:37:29] END   lib ok (77 s)
+[01:37:29] BEGIN fixed
+[02:31:36] END   fixed ok (3247 s)
+[02:31:36] BEGIN verify
+[02:36:29] END   verify ok (293 s)
+[02:36:29] BEGIN kernels
+[02:41:01] END   kernels ok (272 s)
+[02:41:01] BEGIN axpy
+[02:47:59] END   axpy ok (418 s)
+[02:47:59] BEGIN mpres
+[03:33:00] END   mpres ok (2701 s)
+[03:33:00] BEGIN root
+[05:13:39] END   root ok (6039 s)
+[05:13:39] all steps finished; results in EXPERIMENTS/results/gb10

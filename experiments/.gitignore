@@ -1,0 +1,14 @@
+build/
+bin/
+build-ref/
+refcache/
+regs_work/
+__pycache__/
+/tables/
+/figs/
+/.bench.lock
+/axpy_cmp/axpy_mpc_mpfr
+/axpy_cmp/axpy_mpc_freal
+/axpy_cmp/devprops
+/axpy_cmp/build_info.txt
+/axpy_cmp/variants/

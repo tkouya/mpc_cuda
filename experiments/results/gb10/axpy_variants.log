@@ -1,0 +1,17 @@
+variant,library,bits,blocks,threads,mean_ms,std_ms
+default,MPC_freal,4096,391,256,7.81538,0.34058
+default,MPC_freal,8192,391,256,195.55091,0.88528
+default,MPC_freal_grid,4096,64,32,6.80599,0.27392
+default,MPC_freal_grid,8192,64,32,96.41335,2.37585
+sel32,MPC_freal,4096,391,256,7.25906,0.40462
+sel32,MPC_freal,8192,391,256,196.24874,0.98528
+sel32,MPC_freal_grid,4096,64,32,7.02318,0.33089
+sel32,MPC_freal_grid,8192,64,32,101.55895,0.90459
+mulhigh128,MPC_freal,4096,391,256,2.98698,0.16651
+mulhigh128,MPC_freal,8192,391,256,22.56561,0.53618
+mulhigh128,MPC_freal_grid,4096,64,32,3.39212,0.42479
+mulhigh128,MPC_freal_grid,8192,64,32,23.96843,0.90824
+sel32_mulhigh128,MPC_freal,4096,391,256,2.84458,0.16722
+sel32_mulhigh128,MPC_freal,8192,391,256,20.53459,0.50617
+sel32_mulhigh128,MPC_freal_grid,4096,64,32,3.43487,0.38606
+sel32_mulhigh128,MPC_freal_grid,8192,64,32,26.76185,0.38570

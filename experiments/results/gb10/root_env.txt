@@ -1,0 +1,64 @@
+date: 2026-12-01T03:49:20+09:00
+machine label: gb10
+host: Linux 7.0.0-1019-nvidia aarch64
+--- lscpu
+アーキテクチャ:                      aarch64
+CPU 操作モード:                      64-bit
+バイト順序:                          Little Endian
+CPU:                                 20
+オンラインになっている CPU のリスト: 0-19
+ベンダー ID:                         ARM
+モデル名:                            Cortex-X925
+モデル:                              1
+コアあたりのスレッド数:              1
+ソケットあたりのコア数:              10
+ソケット数:                          1
+ステッピング:                        r0p1
+周波数ブースト:                      使用しない
+CPU スケーリング MHz:                100%
+CPU 最大 MHz:                        3900.0000
+CPU 最小 MHz:                        1378.0000
+BogoMIPS:                            2000.00
+フラグ:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt
+モデル名:                            Cortex-A725
+モデル:                              1
+コアあたりのスレッド数:              1
+ソケットあたりのコア数:              10
+ソケット数:                          1
+ステッピング:                        r0p1
+CPU スケーリング MHz:                100%
+CPU 最大 MHz:                        2808.0000
+CPU 最小 MHz:                        338.0000
+BogoMIPS:                            2000.00
+フラグ:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh bti ecv afp wfxt
+L1d キャッシュ:                      1.3 MiB (20 インスタンス)
+--- nvidia-smi
+Tue Dec  1 03:49:20 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   40C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+--- build
+CUDA_ARCH=sm_121
+MPC_CUDA_DIR=EXPERIMENTS/mpc_cuda
+mpc_cuda_commit=a9d74fd9c8959b0857271ce9e9afaa8b1961ec74
+mpc_cuda_uncommitted_files=23
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+--- cpu configs: all20_unbound|20|| all20_bound|20|close|cores big10_bound|10|close|{5},{6},{7},{8},{9},{15},{16},{17},{18},{19}
+--- settings: REPS_T=5 REPS_C=3 STALL=100 CAP_UNRESOLVED=0 INIT=asym TPB=32
+--- OpenMP: #define _OPENMP 201511
+--- cpufreq governor: performance
+total time: 5059 s
+input check: 194 cases, 0 with differing coefficient/initial-value bits

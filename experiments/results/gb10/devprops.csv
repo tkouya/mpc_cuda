@@ -1,0 +1,19 @@
+name,NVIDIA GB10
+compute_capability,12.1
+multiProcessorCount,48
+maxThreadsPerMultiProcessor,1536
+maxBlocksPerMultiProcessor,24
+regsPerMultiprocessor,65536
+regsPerBlock,65536
+maxThreadsPerBlock,1024
+sharedMemPerMultiprocessor,102400
+sharedMemPerBlock,49152
+warpSize,32
+l2CacheSize,25165824
+totalGlobalMem,130660974592
+memGetInfo_total,130660974592
+memGetInfo_free,112311918592
+default_cudaLimitStackSize,1024
+default_cudaLimitMallocHeapSize,8388608
+unifiedAddressing,1
+integrated,1

@@ -1,3 +1,12 @@
+2026-12-01  Tomonori Kouya  <tkouya@gmail.com>
+
+	* experiments/: programs, scripts and raw results (GB10) of the
+	experiments of the paper revision that use only mpc_cuda and the
+	system GMP/MPFR/MPC (verification, kernel benchmarks, real AXPY,
+	root-finding); see experiments/README.md.  The comparison programs
+	for other libraries (CUMP, CAMPARY, MPRES-BLAS) and the sources of
+	those libraries are not distributed.
+
 2026-11-30  Tomonori Kouya  <tkouya@gmail.com>
 
 	Paper revision (branch paper-revision): per-thread MPFR state, fixes

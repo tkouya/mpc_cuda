@@ -1,0 +1,60 @@
+mkdir -p build
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O3 -std=c++17 -Iinclude tools/test_fixed_gpu.cu \
+    -o build/test_fixed_gpu
+./build/test_fixed_gpu
+=== device cu_freal/cu_fcomplex<PB> vs host path, corner-case operands ===
+PB=  64  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB=  96  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 128  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 160  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 192  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 256  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 288  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 384  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 512  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 544  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB= 768  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB=1024  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB=1056  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB=2048  mul 0 add 0 sub 0  cmul 0 cadd 0  / 200000   OK
+PB=4096  mul 0 add 0 sub 0  cmul 0 cadd 0  / 50000   OK
+cu_fwarp cu_freal<64>           static  buffer,  8-byte words: 0 mismatches   OK
+cu_fwarp cu_freal<128>          static  buffer, 16-byte words: 0 mismatches   OK
+cu_fwarp cu_freal<1024>         static  buffer, 16-byte words: 0 mismatches   OK
+cu_fwarp cu_freal<1056>         dynamic buffer,  8-byte words: 0 mismatches   OK
+cu_fwarp cu_fcomplex<192>       static  buffer,  8-byte words: 0 mismatches   OK
+cu_fwarp cu_fcomplex<2048>      dynamic buffer, 16-byte words: 0 mismatches   OK
+cu_fwarp cu_freal<4096>         dynamic buffer, 16-byte words: 0 mismatches   OK
+ALL PRECISIONS BIT-EXACT (device == host)
+mkdir -p build
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O3 -fmad=false -Iinclude -I/usr/local/include \
+    tools/test_freal.cu -o build/test_freal -L/usr/local/lib -Xlinker -rpath -Xlinker /usr/local/lib -lmpc -lmpfr -lgmp
+./build/test_freal
+=== cu_freal<PB> vs system MPFR (RNDN), 100000 random pairs each ===
+PB=  32 (N= 1 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB=  64 (N= 1 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB=  96 (N= 2 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 128 (N= 2 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB= 160 (N= 3 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 256 (N= 4 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB= 288 (N= 5 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 512 (N= 8 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB=1024 (N=16 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB=1056 (N=17 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB=2048 (N=32 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+ALL PRECISIONS BIT-EXACT
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O3 -fmad=false -Iinclude -I/usr/local/include \
+    tools/test_fcomplex.cu -o build/test_fcomplex -L/usr/local/lib -Xlinker -rpath -Xlinker /usr/local/lib -lmpc -lmpfr -lgmp
+./build/test_fcomplex
+=== cu_fcomplex<PB> vs system MPC (MPC_RNDNN), 100000 random pairs each ===
+PB=  32 (N= 1 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB=  96 (N= 2 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 128 (N= 2 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB= 160 (N= 3 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 256 (N= 4 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB= 288 (N= 5 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB= 512 (N= 8 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB=1024 (N=16 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+PB=1056 (N=17 SB=32): mul 0  add 0  sub 0  / 100000   OK
+PB=2048 (N=32 SB= 0): mul 0  add 0  sub 0  / 100000   OK
+ALL PRECISIONS BIT-EXACT

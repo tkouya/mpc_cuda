@@ -1,0 +1,43 @@
+reference MPC already built: EXPERIMENTS/third_party/build-ref
+EXPERIMENTS/kernels/rt_bench.cu(70): warning #177-D: function "arena_item_reset" was declared but never referenced
+  arena_item_reset (void)
+  ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+EXPERIMENTS/kernels/rt_bench.cu(430): warning #550-D: variable "g_slab" was set but never used
+  static char *g_arena; static size_t *g_top; static size_t g_nthr, g_slab;
+                                                                    ^
+
+nvlink warning : Stack size for entry function '_Z13k_matmul_cplxii4rvecS_S_S_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z13k_matmul_realii4rvecS_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z17k_matvec_cplx_blkii4rvecS_S_S_S_S_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z17k_matvec_real_blkii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z17k_matvec_cplx_rowii4rvecS_S_S_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z17k_matvec_real_rowii4rvecS_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_axpy_cplxii4rvecS_S_S_S_S_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_axpy_realii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_cplxiii4rvecS_S_S_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11k_elem_realiii4rvecS_' cannot be statically determined
+built EXPERIMENTS/kernels/build/rt_bench
+wrote EXPERIMENTS/kernels/../results/gb10/kernels_*.csv

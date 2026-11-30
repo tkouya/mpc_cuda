@@ -1,0 +1,92 @@
+checking for nvcc... /usr/local/cuda/bin/nvcc
+checking for python3... /usr/bin/python3
+checking for g++... g++
+checking whether the C++ compiler works... yes
+checking for C++ compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... none needed
+checking for nm... nm
+checking for the pristine upstream sources (for 'make regen')... no -- 'make' works; 'make regen' unavailable
+checking for gcc... gcc
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking for __gmpz_init in -lgmp... yes
+checking for mpfr_get_version in -lmpfr... yes
+checking for mpc_get_version in -lmpc... yes
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for mpfr.h... yes
+checking for mpc.h... yes
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating mpc_cuda.pc
+configure:
+  mpc_cuda 0.0.2 configured (CUDA + host):
+    nvcc .............. /usr/local/cuda/bin/nvcc
+    python3 ........... /usr/bin/python3
+    CUDA arch ......... sm_121
+    upstream src ...... no   (for 'make regen'; not needed to build)
+    system libmpfr .... yes   (for 'make coexist' / 'make bench3')
+    system libmpc ..... yes   (for 'make cputest' / 'make cpubench')
+    MP prefix ......... /usr/local
+    FLINT ............. no   (/usr/local; for 'make bench-host-fixed')
+    install prefix .... /usr/local
+
+  Next:  make            # build the device-object library
+         make check      # build and run the test suite
+         make demos      # build the AXPY / matrix / benchmark demos
+         make check-fixed-host   # host (CPU) fixed-precision check
+
+rm -rf build
+mkdir -p build
+bash tools/build_lib.sh
+>> compile mini-gmp
+>> compile MPFR mini-gmp shim (required)
+>> compile MPFR objects (JOBS=20)
+>> compile MPC objects (JOBS=20)
+>> prune to self-consistent object set
+   keeping 332 of 341 objects (9 dropped as unsatisfiable)
+>> archive static library libmpc_cuda.a
+>> device-link + build shared library libmpc_cuda.so
+>> libraries ready in build:
+   -rw-rw-r-- 1 user user 11040332 12月  1 01:37 build/libmpc_cuda.a
+   -rwxrwxr-x 1 user user 10171744 12月  1 01:37 build/libmpc_cuda.so
+=== building+running test_minigmp ===
+>> compile tests/test_minigmp.cu
+>> link against build/libmpc_cuda.a
+   LINK OK -> build/test_minigmp
+mini-gmp CUDA test: 256/256 threads matched host mini-gmp.
+sample (thread 7): c = 590499940951
+                   q = 59049
+=== building+running test_mpfr ===
+>> compile tests/test_mpfr.cu
+>> link against build/libmpc_cuda.a
+   LINK OK -> build/test_mpfr
+MPFR CUDA axpy test: 256/256 threads matched host MPFR.
+thread 0: a=1.0 x=3.0 y=-2.0 -> dev=1  exact=1  OK
+=== building+running test_mpc ===
+>> compile tests/test_mpc.cu
+>> link against build/libmpc_cuda.a
+   LINK OK -> build/test_mpc
+MPC CUDA axpy test: 256/256 threads matched host MPC.
+thread 0: dev=(1.5,2.5) exact=(1.5,2.5) OK
+=== building+running test_mpfr_trans ===
+>> compile tests/test_mpfr_trans.cu
+>> link against build/libmpc_cuda.a
+   LINK OK -> build/test_mpfr_trans
+MPFR transcendental CUDA test (pi/exp/log/sin/cos/atan/sqrt): 128/128 threads matched host MPFR (rel<1e-13).
+thread 0: pi=3.141592653589793 exp(1)=2.718281828459045 log(2)=0.693147180559945 sin(.5)=0.479425538604203 cos(.5)=0.877582561890373 atan(.5)=0.463647609000806
+known   : pi=3.141592653589793 exp(1)=2.718281828459045 log(2)=0.693147180559945 sin(.5)=0.479425538604203 cos(.5)=0.877582561890373 atan(.5)=0.463647609000806
+ALL TESTS PASSED

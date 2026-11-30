@@ -1,0 +1,101 @@
+/usr/local/cuda/bin/nvcc -arch=sm_121 -cuda -O3 -DVLEN=100000 \
+    -I/usr/local/cuda/include -IEXPERIMENTS/axpy_cmp/../third_party/build-sm_121/cump_sm121 -IEXPERIMENTS/axpy_cmp/../third_party/build-sm_121/cump_sm121/include -I/usr/local/include axpy_cump.cu -o axpy_cump.cpp
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O3 -DVLEN=100000 -IEXPERIMENTS/axpy_cmp/../third_party/src/CAMPARY/Doubles/src_gpu -I/usr/local/include \
+    -diag-suppress 20011,20012,20014 axpy_campary.cu -L/usr/local/lib -Xlinker -rpath -Xlinker /usr/local/lib -lgmp -o axpy_campary
+/usr/local/cuda/bin/nvcc -x cu -dc -arch=sm_121 -O3 -fmad=false -O3 -DVLEN=100000 -DGMP_NUMB_BITS=64 -DHAVE_DOUBLE_IEEE_LITTLE_ENDIAN=1 -DHAVE_INTMAX_T=1 -DHAVE_INTTYPES_H=1 -DHAVE_LDOUBLE_IEEE_QUAD_LITTLE=1 -DHAVE_LITTLE_ENDIAN=1 -DHAVE_LONG_LONG=1 -DHAVE_STDINT_H=1 -DMPFR_HAVE_CONSTRUCTOR_ATTR=1 -DMPFR_HAVE_FESETROUND=1 -DMPFR_HAVE_INTMAX_MAX=1 -DMPFR_USE_MINI_GMP=1 -DMPFR_USE_STATIC_ASSERT=1 -DNO_ASM=1 -DHAVE_STDARG=1  -IEXPERIMENTS/mpc_cuda/src/mpfr_cuda -IEXPERIMENTS/mpc_cuda/include -I/usr/local/include \
+    -diag-suppress 20011 axpy_mpc_mpfr.cu -o axpy_mpc_mpfr.dco.o
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O3 -fmad=false -O3 -DVLEN=100000 -IEXPERIMENTS/mpc_cuda/include -I/usr/local/include \
+    -diag-suppress 20011 axpy_mpc_freal.cu -L/usr/local/lib -Xlinker -rpath -Xlinker /usr/local/lib -lgmp -o axpy_mpc_freal
+axpy_cump.cu(83): warning #177-D: variable "lib" was declared but never referenced
+        char ebuf[64], buf[64], lib[32];
+                                ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+EXPERIMENTS/mpc_cuda/include/mpc_cuda/cu_gmp.h(95): warning #20044-D: extern declaration of the entity cu_mp_bits_per_limb is treated as a static definition
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+EXPERIMENTS/mpc_cuda/include/mpc_cuda/cu_gmp.h(325): warning #20044-D: extern declaration of the entity mpc_cuda_arena_base is treated as a static definition
+
+EXPERIMENTS/mpc_cuda/include/mpc_cuda/cu_gmp.h(326): warning #20044-D: extern declaration of the entity mpc_cuda_arena_slab is treated as a static definition
+
+EXPERIMENTS/mpc_cuda/include/mpc_cuda/cu_gmp.h(327): warning #20044-D: extern declaration of the entity mpc_cuda_arena_top is treated as a static definition
+
+/usr/local/cuda/bin/nvcc -arch=sm_121 -rdc=true -fmad=false -diag-suppress 20011 \
+    axpy_mpc_mpfr.dco.o EXPERIMENTS/mpc_cuda/build/libmpc_cuda.a -L/usr/local/lib -Xlinker -rpath -Xlinker /usr/local/lib -lgmp -o axpy_mpc_mpfr
+g++ -O3 -I/usr/local/cuda/include -IEXPERIMENTS/axpy_cmp/../third_party/build-sm_121/cump_sm121 -IEXPERIMENTS/axpy_cmp/../third_party/build-sm_121/cump_sm121/include -I/usr/local/include \
+    axpy_cump.cpp EXPERIMENTS/axpy_cmp/../third_party/build-sm_121/cump_sm121/libcump.a -L/usr/local/cuda/lib64 -Wl,-rpath,/usr/local/cuda/lib64 \
+    -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lgmp -lcudart -o axpy_cump
+nvlink warning : Stack size for entry function '_Z13verify_kerneliiiPKmliS0_PKlPKiS0_S2_S4_PmPlPi' cannot be statically determined
+nvlink warning : Stack size for entry function '_Z11axpy_kerneliidPKdS0_Pd' cannot be statically determined
+/usr/local/cuda/bin/nvcc -arch=sm_121 -O2 devprops.cu -o devprops
+>> built: axpy_campary axpy_cump axpy_mpc_freal axpy_mpc_mpfr 
+>> axpy_cump
+>> axpy_campary
+>> axpy_mpc_mpfr
+>> axpy_mpc_freal
+>> freal sweep 4x32
+>> freal sweep 8x32
+>> freal sweep 16x32
+>> freal sweep 32x32
+>> freal sweep 64x32
+>> freal sweep 128x32
+>> freal sweep 256x32
+>> freal sweep 512x32
+>> freal sweep 1024x32
+>> freal sweep 2048x32
+>> mpfr sweep 4x64
+>> mpfr sweep 8x64
+>> mpfr sweep 16x64
+>> mpfr sweep 32x64
+>> mpfr sweep 64x64
+>> mpfr sweep 128x64
+>> mpfr sweep 256x64
+>> mpfr sweep 512x64
+>> mpfr sweep 1024x64
+>> sm_121
+>> sm_90
+wrote EXPERIMENTS/axpy_cmp/../results/gb10/regs_axpy.csv (52 kernels)
+done: EXPERIMENTS/axpy_cmp/../results/gb10
+axpy_cump_limbs.csv
+axpy_run.log
+axpy_sweep_freal.csv
+axpy_sweep_mpfr.csv
+axpy_times.csv
+devprops.csv
+fixed_c4_probe.log
+fixed_check-fixed-host.log
+fixed_check-fixed.log
+fixed_check-fmath.log
+fixed_ulp.csv
+fixed_ulp.log
+fixed_ulp_summary.txt
+kernels.log
+kernels_arena.csv
+kernels_elem.csv
+kernels_linalg.csv
+kernels_slab.csv
+kernels_threads.csv
+kernels_tstate.csv
+mpres_axpy.csv
+mpres_gemm.csv
+mpres_gemv.csv
+mpres_run.err
+regs_axpy.csv
+regs_axpy.info
+regs_work
+run_all.log
+step_axpy.log
+step_fixed.log
+step_kernels.log
+step_lib.log
+step_verify.log
+sysinfo.txt
+verify.csv
+verify.log
+verify_shared.csv
+verify_shared.log
+>> sm_121
+>> sm_90
+wrote EXPERIMENTS/axpy_cmp/../results/gb10/regs_axpy.csv (52 kernels)

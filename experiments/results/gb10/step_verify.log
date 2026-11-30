@@ -1,0 +1,18 @@
+reference MPC already built: EXPERIMENTS/third_party/build-ref
+>> compile EXPERIMENTS/verify/verify_gpu.cu
+EXPERIMENTS/verify/verify_gpu.cu(133): warning #550-D: variable "g_slab" was set but never used
+  static char *g_arena; static size_t *g_top; static size_t g_slab;
+                                                            ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+>> link against build/libmpc_cuda.a
+   LINK OK -> EXPERIMENTS/verify/build/verify
+built EXPERIMENTS/verify/build/verify
+verify (per-thread state): exit 0
+machine,pass,blocks,threads_per_block,exit_status,cases,value_mismatch,ternary_mismatch,flag_mismatch
+gb10,shared,1,1,completed,50000,0,0,0
+gb10,shared,1,2,completed,50000,0,0,6039
+gb10,shared,1,32,completed,50000,0,0,34026
+gb10,shared,32,256,kernel_aborted,,,,
+gb10,sharedrange,32,256,kernel_aborted,,,,

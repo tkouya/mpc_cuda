@@ -1,0 +1,40 @@
+=== 2026年 12月  1日 火曜日 02:41:27 JST machine=gb10 host=gb10 reps=20
+CUDA_ARCH=sm_121
+N=100000
+MPC_CUDA_DIR=EXPERIMENTS/mpc_cuda
+mpc_cuda_commit=a9d74fd9c8959b0857271ce9e9afaa8b1961ec74
+mpc_cuda_dirty=22
+nvcc=Build cuda_13.0.r13.0/compiler.36424714_0
+gxx=g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cump=1.0.1+2 local commits (sha256 a30245f4e2c2fba2)
+campary=campary_01.06.17.tar.gz (sha256 e341edd07c8d7507)
+name, memory.total [MiB], driver_version
+NVIDIA GB10, [N/A], 580.178.04
+CUMP_LIMBS,128,prec_limbs=3,alloc_limbs=4,max_result_limbs=4,limb_bits=64
+CUMP_LIMBS,256,prec_limbs=5,alloc_limbs=6,max_result_limbs=6,limb_bits=64
+CUMP_LIMBS,512,prec_limbs=9,alloc_limbs=10,max_result_limbs=10,limb_bits=64
+CUMP_LIMBS,1024,prec_limbs=17,alloc_limbs=18,max_result_limbs=18,limb_bits=64
+CUMP_LIMBS,2048,prec_limbs=33,alloc_limbs=34,max_result_limbs=34,limb_bits=64
+CUMP_LIMBS,4096,prec_limbs=65,alloc_limbs=66,max_result_limbs=66,limb_bits=64
+CUMP_LIMBS,8192,prec_limbs=129,alloc_limbs=130,max_result_limbs=130,limb_bits=64
+CUMP_LIMBS,16384,prec_limbs=257,alloc_limbs=258,max_result_limbs=258,limb_bits=64
+MPC_mpfr: per-thread state installed for 8192 threads
+MPC_mpfr: launch 128 x 64, slab 256 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 256 threads
+MPC_mpfr: launch 4 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 512 threads
+MPC_mpfr: launch 8 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 1024 threads
+MPC_mpfr: launch 16 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 2048 threads
+MPC_mpfr: launch 32 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 4096 threads
+MPC_mpfr: launch 64 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 8192 threads
+MPC_mpfr: launch 128 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 16384 threads
+MPC_mpfr: launch 256 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 32768 threads
+MPC_mpfr: launch 512 x 64, slab 32 KB, stack 64 KB, heap 64 MB
+MPC_mpfr: per-thread state installed for 65536 threads
+MPC_mpfr: launch 1024 x 64, slab 32 KB, stack 64 KB, heap 64 MB
