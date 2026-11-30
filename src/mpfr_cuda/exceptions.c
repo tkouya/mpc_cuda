@@ -22,9 +22,80 @@ If not, see <https://www.gnu.org/licenses/>. */
 
 #include "mpfr-impl.h"
 
-MPFR_THREAD_VAR (mpfr_flags_t, cu___gmpfr_flags, 0)
-MPFR_THREAD_VAR (mpfr_exp_t, cu___gmpfr_emin, MPFR_EMIN_DEFAULT)
-MPFR_THREAD_VAR (mpfr_exp_t, cu___gmpfr_emax, MPFR_EMAX_DEFAULT)
+/* CUDA: storage and host-side management of the per-thread MPFR state
+   (see tools/cudafy_mpfr.py).  Replaces the upstream thread variables
+   cu___gmpfr_flags, cu___gmpfr_emin, cu___gmpfr_emax (and the default precision and
+   rounding mode of set_dfl_prec.c / set_rnd.c). */
+#include <cuda_runtime.h>
+#define MPC_CUDA_TSTATE_INIT \
+  { 0, MPFR_EMIN_DEFAULT, MPFR_EMAX_DEFAULT, IEEE_DBL_MANT_DIG, MPFR_RNDN }
+__managed__ mpc_cuda_tstate_t *mpc_cuda_tstate_base = 0;
+__managed__ size_t mpc_cuda_tstate_count = 0;
+__device__ mpc_cuda_tstate_t mpc_cuda_tstate_shared = MPC_CUDA_TSTATE_INIT;
+thread_local mpc_cuda_tstate_t mpc_cuda_tstate_host = MPC_CUDA_TSTATE_INIT;
+
+__host__ __device__ mpc_cuda_tstate_t *
+mpc_cuda_tstate_ptr (void)
+{
+  return mpc_cuda_tstate_get ();
+}
+
+__host__ void
+mpc_cuda_tstate_uninstall (void)
+{
+  if (mpc_cuda_tstate_base)
+    cudaFree (mpc_cuda_tstate_base);
+  mpc_cuda_tstate_base = 0;
+  mpc_cuda_tstate_count = 0;
+}
+
+__host__ int
+mpc_cuda_tstate_reset (void)
+{
+  size_t i, n = mpc_cuda_tstate_count;
+  mpc_cuda_tstate_t *h;
+  int rc;
+  if (mpc_cuda_tstate_base == 0 || n == 0)
+    return 0;
+  h = (mpc_cuda_tstate_t *) malloc (n * sizeof (mpc_cuda_tstate_t));
+  if (h == 0)
+    return -1;
+  for (i = 0; i < n; i++)
+    h[i] = mpc_cuda_tstate_host;
+  rc = cudaMemcpy (mpc_cuda_tstate_base, h, n * sizeof (mpc_cuda_tstate_t),
+                   cudaMemcpyHostToDevice) == cudaSuccess ? 0 : -1;
+  free (h);
+  return rc;
+}
+
+__host__ int
+mpc_cuda_tstate_install (size_t nthreads)
+{
+  mpc_cuda_tstate_t *d = 0;
+  mpc_cuda_tstate_uninstall ();
+  if (nthreads == 0)
+    return 0;
+  if (cudaMalloc (&d, nthreads * sizeof (mpc_cuda_tstate_t)) != cudaSuccess)
+    return -1;
+  mpc_cuda_tstate_base = d;
+  mpc_cuda_tstate_count = nthreads;
+  if (mpc_cuda_tstate_reset () != 0)
+    {
+      mpc_cuda_tstate_uninstall ();
+      return -1;
+    }
+  return 0;
+}
+
+__host__ int
+mpc_cuda_tstate_download (mpc_cuda_tstate_t *dst, size_t n)
+{
+  if (mpc_cuda_tstate_base == 0 || n > mpc_cuda_tstate_count)
+    return -1;
+  return cudaMemcpy (dst, mpc_cuda_tstate_base, n * sizeof (mpc_cuda_tstate_t),
+                     cudaMemcpyDeviceToHost) == cudaSuccess ? 0 : -1;
+}
+
 
 #undef cu_mpfr_get_emin
 

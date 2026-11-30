@@ -49,7 +49,7 @@ cu_mpc_acos (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
         }
       else if (cu_mpfr_zero_p (mpc_realref (op)))
         {
-          inex_re = set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
+          inex_re = cu_set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
           cu_mpfr_set_nan (mpc_imagref (rop));
         }
       else
@@ -70,7 +70,7 @@ cu_mpc_acos (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
               if (cu_mpfr_sgn (mpc_realref (op)) > 0)
                 {
                   inex_re =
-                    set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
+                    cu_set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
                   cu_mpfr_div_2ui (mpc_realref (rop), mpc_realref (rop), 1, MPFR_RNDN);
                 }
               else
@@ -113,7 +113,7 @@ cu_mpc_acos (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
             }
         }
       else
-        inex_re = set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
+        inex_re = cu_set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
 
       cu_mpfr_set_inf (mpc_imagref (rop), cu_mpfr_signbit (mpc_imagref (op)) ? +1 : -1);
 
@@ -166,7 +166,7 @@ cu_mpc_acos (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
   /* pure imaginary argument */
   if (cu_mpfr_zero_p (mpc_realref (op)))
     {
-      inex_re = set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
+      inex_re = cu_set_pi_over_2 (mpc_realref (rop), +1, MPC_RND_RE (rnd));
       inex_im = -cu_mpfr_asinh (mpc_imagref (rop), mpc_imagref (op),
                              INV_RND (MPC_RND_IM (rnd)));
       cu_mpc_conj (rop,rop, MPC_RNDNN);
@@ -213,7 +213,7 @@ cu_mpc_acos (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
       cu_mpfr_set_prec (mpc_realref(z1), p);
       cu_mpfr_set_prec (pi_over_2, p);
 
-      set_pi_over_2 (pi_over_2, +1, MPFR_RNDN);
+      cu_set_pi_over_2 (pi_over_2, +1, MPFR_RNDN);
       e1 = 1; /* Exp(pi_over_2) */
       inex = cu_mpc_asin (z1, op, rnd1); /* asin(z) */
       MPC_ASSERT (cu_mpfr_sgn (mpc_imagref(z1)) * cu_mpfr_sgn (mpc_imagref(op)) > 0);

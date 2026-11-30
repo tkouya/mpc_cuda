@@ -395,6 +395,27 @@ __host__ __device__ __MPFR_DECLSPEC int cu_mpfr_buildopt_float128_p     (void);
 __host__ __device__ __MPFR_DECLSPEC int cu_mpfr_buildopt_decimal_p      (void);
 __host__ __device__ __MPFR_DECLSPEC int cu_mpfr_buildopt_gmpinternals_p (void);
 __host__ __device__ __MPFR_DECLSPEC int cu_mpfr_buildopt_sharedcache_p  (void);
+
+/* ---- CUDA: per-thread MPFR state (see tools/cudafy_mpfr.py) ------------- */
+#define MPC_CUDA_HAVE_TSTATE 1
+typedef struct {
+  mpfr_flags_t flags;         /* exception flags                */
+  mpfr_exp_t   emin, emax;    /* current exponent range         */
+  mpfr_prec_t  default_prec;  /* cu_mpfr_get_default_prec          */
+  mpfr_rnd_t   default_rnd;   /* cu_mpfr_get_default_rounding_mode */
+} mpc_cuda_tstate_t;
+/* Host: give each of the first NTHREADS GPU threads (global thread number,
+   as for the arena) its own state block, initialised from the calling host
+   thread's current state.  Returns 0 on success. */
+__host__ int  mpc_cuda_tstate_install (size_t nthreads);
+/* Host: reset every installed block to the calling host thread's state. */
+__host__ int  mpc_cuda_tstate_reset (void);
+/* Host: copy the first N device state blocks to DST (e.g. to read flags). */
+__host__ int  mpc_cuda_tstate_download (mpc_cuda_tstate_t *dst, size_t n);
+/* Host: release the blocks; device threads share one block again. */
+__host__ void mpc_cuda_tstate_uninstall (void);
+/* The calling thread's state block (host or device). */
+__host__ __device__ mpc_cuda_tstate_t *mpc_cuda_tstate_ptr (void);
 __host__ __device__ __MPFR_DECLSPEC MPFR_RETURNS_NONNULL const char *
   cu_mpfr_buildopt_tune_case (void);
 

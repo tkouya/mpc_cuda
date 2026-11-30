@@ -1,3 +1,42 @@
+2026-11-30  Tomonori Kouya  <tkouya@gmail.com>
+
+	Paper revision (branch paper-revision): per-thread MPFR state, fixes
+	found by a full-significand comparison with the system MPFR/MPC
+	(experiments/verify of the paper repository).
+
+	* tools/cudafy_mpfr.py, src/mpfr_cuda/{mpfr-impl.h,mpfr.h,exceptions.c,
+	set_dfl_prec.c,set_rnd.c}: the exponent range, the flags and the
+	default precision/rounding mode are fields of a per-thread state block
+	(mpc_cuda_tstate_t): thread_local on the host; on the device one block
+	per launched thread after mpc_cuda_tstate_install(n) (indexed like the
+	arena), a single shared block otherwise.  New host API
+	mpc_cuda_tstate_{install,reset,download,uninstall}, mpc_cuda_tstate_ptr;
+	macro MPC_CUDA_HAVE_TSTATE.  Previously the five variables were
+	__managed__ globals shared by all device threads (data race).
+	* tools/cudafy_mpfr.py, src/mpfr_cuda/exp.c: the cached overflow/
+	underflow bounds of mpfr_exp were static variables shared by all device
+	threads; they are now locals computed in each call.
+	* tools/cudafy_mpfr.py, src/mpfr_cuda/mpfr-impl.h: BUG FIX: the
+	prototypes of mpfr_overflow/mpfr_underflow were not qualified
+	__host__ __device__ (leading MPFR_COLD_FUNCTION_ATTR), so calls from
+	other translation units were calls to a host-only function (diagnostic
+	20011, suppressed) and the device never signalled overflow/underflow.
+	* tools/cudafy_mpc.py, src/mpc_cuda/{asin.c,radius.c}: BUG FIX: static
+	helpers with one-line/multi-line signatures or a commented type line
+	(asin_taylor1, mpcr_*_rnd, mpcr_normalise*) were left host-only.
+	* tools/cu_rename_syms.txt, src/mpc_cuda/*: prefix the remaining
+	external MPC symbols (mpcr_*, set_pi_over_2, sqrt_int64) with cu_; they
+	collided with a statically linked system libmpc.
+	* tools/cudafy_mpfr.py, src/mpfr_cuda/div.c: the upstream mpfr_div is
+	used on the device as well (it agrees bit for bit with the system MPFR
+	in the verification); the mpz-based mpfr_div_cuda is selected only with
+	-DMPC_CUDA_MPZ_DIV.
+	* tools/cudafy_mpfr.py: fold the hand edits of mpfr-longlong.h (64-bit
+	casts of the PTX asm operands) and mul.c into the script, so that
+	'make regen' reproduces the committed MPFR/MPC sources exactly.
+	* tools/build_lib.sh: compile the per-function objects in parallel
+	(JOBS, default: all cores).
+
 2026-10-05  Tomonori Kouya  <tkouya@gmail.com>
 
 	* tools/bench_gpu_fixed.cu: skip the warp-staged variant ("n/a") when

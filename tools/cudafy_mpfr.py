@@ -8,8 +8,9 @@ so the library is callable from CUDA kernels:
 * Function *prototypes* declared with `__MPFR_DECLSPEC` get `__host__
   __device__` (but NOT the `extern const` table declarations that also use
   `__MPFR_DECLSPEC`).
-* The global thread-vars (`__gmpfr_emin/emax/flags`, default prec/rnd, constant
-  caches) become `__device__ __managed__` so they are visible from host and
+* The state thread-vars (`__gmpfr_emin/emax/flags`, default prec/rnd) become
+  fields of a per-thread state block (see TSTATE_* below); the constant
+  caches become `__device__ __managed__` so they are visible from host and
   device.  This relies on the build being configured `--disable-thread-safe`
   (so `MPFR_THREAD_ATTR`/`MPFR_THREAD_VAR` reduce to plain globals).
 * MPFR's internal `#include "mini-gmp.h"` is redirected to the CUDA-ported
@@ -229,13 +230,14 @@ def patch_mpfr_gmp_alloc(text):
 
 
 DIV_CUDA_FUNC = r'''
-/* CUDA: device-correct mpfr_div.  MPFR's generic division path (precision >= 3
-   limbs) miscompiles on the device (returns inf) -- root-caused but the exact
-   construct resisted isolation (see docs/phase2-mpfr.md).  This is a
-   self-contained, correctly-rounded replacement built only on mpz primitives,
-   which ARE verified correct on the device.  Used on the device only; the host
-   keeps the upstream code. */
-__host__ __device__ static int
+/* CUDA: alternative mpfr_div built only on mpz primitives (one exact integer
+   division, then rounding from the round and sticky bits).  It was introduced
+   when the upstream generic path (precision >= 3 limbs) returned inf on the
+   device at an early stage of the port, and was the device default up to
+   mpc_cuda 0.0.2.  With the current scripts the upstream routine passes the
+   full-significand verification on the device, so this routine is used only
+   when the library is built with -DMPC_CUDA_MPZ_DIV. */
+__host__ __device__ static inline int
 mpfr_div_cuda (mpfr_ptr q, mpfr_srcptr u, mpfr_srcptr v, mpfr_rnd_t rnd)
 {
   if (MPFR_UNLIKELY (MPFR_IS_SINGULAR (u) || MPFR_IS_SINGULAR (v)))
@@ -339,7 +341,11 @@ def patch_div_cuda(text):
               "mpfr_rnd_t rnd_mode)\n{")
     if anchor not in text:
         raise SystemExit("patch_div_cuda: mpfr_div definition not found")
-    text = text.replace(anchor, anchor + "\n#ifdef __CUDA_ARCH__\n"
+    # The upstream routine is the default on the device as well: with the
+    # current scripts it agrees bit for bit with the system MPFR (see
+    # experiments/verify).  -DMPC_CUDA_MPZ_DIV selects the mpz-based routine
+    # (host and device), which was the device default up to mpc_cuda 0.0.2.
+    text = text.replace(anchor, anchor + "\n#ifdef MPC_CUDA_MPZ_DIV\n"
                         "  return mpfr_div_cuda (q, u, v, rnd_mode);\n#endif", 1)
     return text
 
@@ -359,16 +365,21 @@ LONGLONG_PTX = r'''
     (w1) = (UWtype) __umul64hi ((unsigned long long) __cu_u,            \
                                 (unsigned long long) __cu_v);           \
   } while (0)
+/* The "l" constraint demands a 64-bit register operand.  Some callers pass
+ * plain integer literals (0, 64, ...) which are 32-bit, so cast every input to
+ * the 64-bit word type before it reaches the asm operand list. */
 #define add_ssaaaa(sh, sl, ah, al, bh, bl)                              \
   __asm__ ("add.cc.u64 %1, %3, %5;\n\t"                                 \
            "addc.u64   %0, %2, %4;"                                     \
            : "=&l" (sh), "=&l" (sl)                                     \
-           : "l" (ah), "l" (al), "l" (bh), "l" (bl))
+           : "l" ((UWtype) (ah)), "l" ((UWtype) (al)),                  \
+             "l" ((UWtype) (bh)), "l" ((UWtype) (bl)))
 #define sub_ddmmss(sh, sl, ah, al, bh, bl)                              \
   __asm__ ("sub.cc.u64 %1, %3, %5;\n\t"                                 \
            "subc.u64   %0, %2, %4;"                                     \
            : "=&l" (sh), "=&l" (sl)                                     \
-           : "l" (ah), "l" (al), "l" (bh), "l" (bl))
+           : "l" ((UWtype) (ah)), "l" ((UWtype) (al)),                  \
+             "l" ((UWtype) (bh)), "l" ((UWtype) (bl)))
 #define count_leading_zeros(count, x)                                   \
   do { (count) = __clzll ((unsigned long long) (x)); } while (0)
 #define COUNT_LEADING_ZEROS_0 64
@@ -494,10 +505,249 @@ def patch_mini_gmp_shims(text):
     return text.replace(old, new, 1)
 
 
+# --------------------------------------------------------------------------
+# Per-thread MPFR state (exponent range, flags, default precision/rounding).
+# Upstream keeps these in (thread-local) globals.  On the device there is no
+# thread-local storage, and a single shared copy is a data race: flags raised
+# by one thread are seen by all, and MPFR_SAVE_EXPO_MARK/FREE (used by most
+# functions to widen the exponent range temporarily) exposes the widened range
+# to concurrently running threads.  The five variables therefore become fields
+# of a state block:
+#   host   : one block per host thread (thread_local)
+#   device : one block per launched GPU thread, indexed by the same global
+#            thread number as the bump arena, once the program has called
+#            mpc_cuda_tstate_install(nthreads); without it (or for a thread
+#            number >= nthreads) a single shared block is used, which is only
+#            safe when no thread changes the range and nobody reads the flags.
+TSTATE_PUBLIC = r"""
+/* ---- CUDA: per-thread MPFR state (see tools/cudafy_mpfr.py) ------------- */
+#define MPC_CUDA_HAVE_TSTATE 1
+typedef struct {
+  mpfr_flags_t flags;         /* exception flags                */
+  mpfr_exp_t   emin, emax;    /* current exponent range         */
+  mpfr_prec_t  default_prec;  /* mpfr_get_default_prec          */
+  mpfr_rnd_t   default_rnd;   /* mpfr_get_default_rounding_mode */
+} mpc_cuda_tstate_t;
+/* Host: give each of the first NTHREADS GPU threads (global thread number,
+   as for the arena) its own state block, initialised from the calling host
+   thread's current state.  Returns 0 on success. */
+__host__ int  mpc_cuda_tstate_install (size_t nthreads);
+/* Host: reset every installed block to the calling host thread's state. */
+__host__ int  mpc_cuda_tstate_reset (void);
+/* Host: copy the first N device state blocks to DST (e.g. to read flags). */
+__host__ int  mpc_cuda_tstate_download (mpc_cuda_tstate_t *dst, size_t n);
+/* Host: release the blocks; device threads share one block again. */
+__host__ void mpc_cuda_tstate_uninstall (void);
+/* The calling thread's state block (host or device). */
+__host__ __device__ mpc_cuda_tstate_t *mpc_cuda_tstate_ptr (void);
+"""
+
+TSTATE_IMPL_HEADER = r"""/* CUDA: per-thread MPFR state (see tools/cudafy_mpfr.py) */
+extern __managed__ mpc_cuda_tstate_t *mpc_cuda_tstate_base;
+extern __managed__ size_t mpc_cuda_tstate_count;
+extern __device__ mpc_cuda_tstate_t mpc_cuda_tstate_shared;   /* device fallback */
+extern thread_local mpc_cuda_tstate_t mpc_cuda_tstate_host;   /* host           */
+__host__ __device__ static inline mpc_cuda_tstate_t *mpc_cuda_tstate_get (void) {
+#ifdef __CUDA_ARCH__
+  mpc_cuda_tstate_t *base = mpc_cuda_tstate_base;
+  if (base)
+    {
+      unsigned long bid = (unsigned long) blockIdx.x
+          + (unsigned long) gridDim.x * blockIdx.y
+          + (unsigned long) gridDim.x * gridDim.y * blockIdx.z;
+      unsigned long bsz = (unsigned long) blockDim.x * blockDim.y * blockDim.z;
+      unsigned long tid = bid * bsz + (unsigned long) threadIdx.x
+          + (unsigned long) blockDim.x * threadIdx.y
+          + (unsigned long) blockDim.x * blockDim.y * threadIdx.z;
+      if (tid < mpc_cuda_tstate_count)
+        return base + tid;
+    }
+  return &mpc_cuda_tstate_shared;
+#else
+  return &mpc_cuda_tstate_host;
+#endif
+}
+#define __gmpfr_flags                    (mpc_cuda_tstate_get ()->flags)
+#define __gmpfr_emin                     (mpc_cuda_tstate_get ()->emin)
+#define __gmpfr_emax                     (mpc_cuda_tstate_get ()->emax)
+#define __gmpfr_default_fp_bit_precision (mpc_cuda_tstate_get ()->default_prec)
+#define __gmpfr_default_rounding_mode    (mpc_cuda_tstate_get ()->default_rnd)
+"""
+
+TSTATE_DEFS = r"""/* CUDA: storage and host-side management of the per-thread MPFR state
+   (see tools/cudafy_mpfr.py).  Replaces the upstream thread variables
+   __gmpfr_flags, __gmpfr_emin, __gmpfr_emax (and the default precision and
+   rounding mode of set_dfl_prec.c / set_rnd.c). */
+#include <cuda_runtime.h>
+#define MPC_CUDA_TSTATE_INIT \
+  { 0, MPFR_EMIN_DEFAULT, MPFR_EMAX_DEFAULT, IEEE_DBL_MANT_DIG, MPFR_RNDN }
+__managed__ mpc_cuda_tstate_t *mpc_cuda_tstate_base = 0;
+__managed__ size_t mpc_cuda_tstate_count = 0;
+__device__ mpc_cuda_tstate_t mpc_cuda_tstate_shared = MPC_CUDA_TSTATE_INIT;
+thread_local mpc_cuda_tstate_t mpc_cuda_tstate_host = MPC_CUDA_TSTATE_INIT;
+
+__host__ __device__ mpc_cuda_tstate_t *
+mpc_cuda_tstate_ptr (void)
+{
+  return mpc_cuda_tstate_get ();
+}
+
+__host__ void
+mpc_cuda_tstate_uninstall (void)
+{
+  if (mpc_cuda_tstate_base)
+    cudaFree (mpc_cuda_tstate_base);
+  mpc_cuda_tstate_base = 0;
+  mpc_cuda_tstate_count = 0;
+}
+
+__host__ int
+mpc_cuda_tstate_reset (void)
+{
+  size_t i, n = mpc_cuda_tstate_count;
+  mpc_cuda_tstate_t *h;
+  int rc;
+  if (mpc_cuda_tstate_base == 0 || n == 0)
+    return 0;
+  h = (mpc_cuda_tstate_t *) malloc (n * sizeof (mpc_cuda_tstate_t));
+  if (h == 0)
+    return -1;
+  for (i = 0; i < n; i++)
+    h[i] = mpc_cuda_tstate_host;
+  rc = cudaMemcpy (mpc_cuda_tstate_base, h, n * sizeof (mpc_cuda_tstate_t),
+                   cudaMemcpyHostToDevice) == cudaSuccess ? 0 : -1;
+  free (h);
+  return rc;
+}
+
+__host__ int
+mpc_cuda_tstate_install (size_t nthreads)
+{
+  mpc_cuda_tstate_t *d = 0;
+  mpc_cuda_tstate_uninstall ();
+  if (nthreads == 0)
+    return 0;
+  if (cudaMalloc (&d, nthreads * sizeof (mpc_cuda_tstate_t)) != cudaSuccess)
+    return -1;
+  mpc_cuda_tstate_base = d;
+  mpc_cuda_tstate_count = nthreads;
+  if (mpc_cuda_tstate_reset () != 0)
+    {
+      mpc_cuda_tstate_uninstall ();
+      return -1;
+    }
+  return 0;
+}
+
+__host__ int
+mpc_cuda_tstate_download (mpc_cuda_tstate_t *dst, size_t n)
+{
+  if (mpc_cuda_tstate_base == 0 || n > mpc_cuda_tstate_count)
+    return -1;
+  return cudaMemcpy (dst, mpc_cuda_tstate_base, n * sizeof (mpc_cuda_tstate_t),
+                     cudaMemcpyDeviceToHost) == cudaSuccess ? 0 : -1;
+}
+"""
+
+_TSTATE_VAR_RE = re.compile(
+    r"MPFR_THREAD_VAR \((?:mpfr_flags_t|mpfr_exp_t|mpfr_prec_t|mpfr_rnd_t),\s*"
+    r"__gmpfr_(?:flags|emin|emax|default_fp_bit_precision|default_rounding_mode)"
+    r",\s*[A-Za-z0-9_]+\)\n")
+
+
+def patch_tstate_defs(text, fn):
+    """exceptions.c / set_dfl_prec.c / set_rnd.c: drop the upstream definitions
+    of the five state variables (now fields of the per-thread state block);
+    exceptions.c receives the storage and the host-side management."""
+    text, n = _TSTATE_VAR_RE.subn("", text)
+    want = 3 if fn == "exceptions.c" else 1
+    if n != want:
+        raise SystemExit("patch_tstate_defs: %s: %d definitions removed, "
+                         "expected %d" % (fn, n, want))
+    if fn == "exceptions.c":
+        anchor = '#include "mpfr-impl.h"\n'
+        if anchor not in text:
+            raise SystemExit("patch_tstate_defs: include anchor not found")
+        text = text.replace(anchor, anchor + "\n" + TSTATE_DEFS, 1)
+    return text
+
+
+def patch_public_header(text):
+    """mpfr.h: declare the per-thread state API."""
+    anchor = "__MPFR_DECLSPEC int mpfr_buildopt_sharedcache_p  (void);\n"
+    if anchor not in text:
+        raise SystemExit("patch_public_header: anchor not found")
+    return text.replace(anchor, anchor + TSTATE_PUBLIC, 1)
+
+
+def patch_exp_bounds(text):
+    """exp.c: upstream caches the overflow/underflow bounds derived from
+    emin/emax in static (thread-local) variables.  On the device a static is
+    shared by all threads: a thread can read a bound that another thread is
+    rewriting, and with per-thread exponent ranges the cached bound can belong
+    to another thread's range.  Make the bounds locals of mpfr_exp and compute
+    them on every call (one 32-bit by 64-bit product each).  The emin bound
+    takes log(2) from the 32-bit constants __gmpfr_const_log2_RNDU/RNDD, which
+    are exactly the values mpfr_const_log2 returns at 32 bits in those
+    directions, instead of recomputing log(2) on every call."""
+    statics = re.compile(
+        r"(?:MPFR_RODATA )?static MPFR_THREAD_ATTR \w+\s+(?:previous_emin|bound_emin_limb"
+        r"|bound_emin|previous_emax|bound_emax_limb|bound_emax)[^;]*;\n")
+    text, n = statics.subn("", text)
+    if n != 6:
+        raise SystemExit("patch_exp_bounds: %d statics removed, expected 6" % n)
+    old = ("  int inexact;\n  MPFR_SAVE_EXPO_DECL (expo);\n")
+    new = ("  int inexact;\n"
+           "  /* CUDA: per-call bounds (see tools/cudafy_mpfr.py) */\n"
+           "  mp_limb_t  bound_emin_limb[(32 - 1) / GMP_NUMB_BITS + 1];\n"
+           "  mpfr_t     bound_emin;\n"
+           "  mp_limb_t  bound_emax_limb[(32 - 1) / GMP_NUMB_BITS + 1];\n"
+           "  mpfr_t     bound_emax;\n"
+           "  MPFR_SAVE_EXPO_DECL (expo);\n")
+    if text.count(old) != 1:
+        raise SystemExit("patch_exp_bounds: declaration anchor not found")
+    text = text.replace(old, new, 1)
+    for a, b in (
+        ("  if (MPFR_UNLIKELY (mpfr_get_emax() != previous_emax))\n",
+         "  /* CUDA: always recompute the emax bound */\n"),
+        ("  if (MPFR_UNLIKELY (mpfr_get_emin() != previous_emin))\n",
+         "  /* CUDA: always recompute the emin bound */\n"),
+        ("      previous_emax = expo.saved_emax;\n", ""),
+        ("      previous_emin = expo.saved_emin;\n", ""),
+        ("      mpfr_const_log2 (bound_emin, expo.saved_emin < 0 ? MPFR_RNDU : MPFR_RNDD);\n"
+         "      mpfr_mul (bound_emin, bound_emin, e, MPFR_RNDD);\n",
+         "      mpfr_mul (bound_emin, expo.saved_emin < 0 ?\n"
+         "                __gmpfr_const_log2_RNDU : __gmpfr_const_log2_RNDD,\n"
+         "                e, MPFR_RNDD);\n"),
+    ):
+        if text.count(a) != 1:
+            raise SystemExit("patch_exp_bounds: anchor not found: " + a)
+        text = text.replace(a, b, 1)
+    return text
+
+
 def patch_impl_header(text):
     """mpfr-impl.h: make the global thread-vars __device__ __managed__ (unified
     host+device, mutable)."""
     # the 5 extern declarations (lines beginning `extern MPFR_THREAD_ATTR`)
+    # mpfr_underflow / mpfr_overflow are declared with a leading
+    # MPFR_COLD_FUNCTION_ATTR, which the generic prototype pass does not
+    # recognise.  Left as host-only prototypes, every call from device code in
+    # another translation unit is a call to a __host__ function (diagnostic
+    # 20011, suppressed in the build), and the device then performs no
+    # overflow/underflow handling at all.  Qualify them explicitly.
+    cold = "MPFR_COLD_FUNCTION_ATTR __MPFR_DECLSPEC int\n  mpfr_%sflow (mpfr_ptr, mpfr_rnd_t, int);"
+    for nm in ("under", "over"):
+        if cold % nm not in text:
+            raise SystemExit("patch_impl_header: mpfr_%sflow prototype not found" % nm)
+        text = text.replace(cold % nm, "__host__ __device__ " + cold % nm, 1)
+    # the five state variables become fields of the per-thread state block
+    state_re = re.compile(
+        r"(?:extern MPFR_THREAD_ATTR \w+\s+__gmpfr_(?:flags|emin|emax"
+        r"|default_fp_bit_precision|default_rounding_mode);\n){5}")
+    text, n = state_re.subn(lambda m: TSTATE_IMPL_HEADER, text)
+    if n != 1:
+        raise SystemExit("patch_impl_header: state externs not found")
     text = re.sub(r"extern MPFR_THREAD_ATTR\b",
                   "extern __device__ __managed__", text)
     # the MPFR_THREAD_VAR definition macro (non-thread-safe branch)
@@ -663,6 +913,19 @@ def main():
         # already carries __host__ __device__) is not double-qualified.
         if fn == "div.c":
             text = patch_div_cuda(text)
+        if fn == "mul.c":
+            # literal 0 as an add_ssaaaa operand: make it a limb (see the
+            # 64-bit operand note in LONGLONG_PTX)
+            text, k = re.subn(r"(add_ssaaaa \(tmp\[\d\], \w+(?:\[\d\])?, tmp\[\d\], \w+(?:\[\d\])?,) 0,",
+                              r"\1 (mp_limb_t) 0,", text)
+            if k != 3:
+                raise SystemExit("mul.c: %d add_ssaaaa literals patched, expected 3" % k)
+        if fn in ("exceptions.c", "set_dfl_prec.c", "set_rnd.c"):
+            text = patch_tstate_defs(text, fn)
+        if fn == "mpfr.h":
+            text = patch_public_header(text)
+        if fn == "exp.c":
+            text = patch_exp_bounds(text)
 
         # rename exported MPFR/GMP symbols into the cu_ namespace (coexist
         # with the system libmpfr/libgmp in one binary)

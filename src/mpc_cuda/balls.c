@@ -34,7 +34,7 @@ void
 mpcb_init (mpcb_ptr rop)
 {
    cu_mpc_init2 (rop->c, 2);
-   mpcr_set_inf (rop->r);
+   cu_mpcr_set_inf (rop->r);
 }
 
 
@@ -59,7 +59,7 @@ void
 mpcb_set_prec (mpcb_ptr rop, mpfr_prec_t prec)
 {
    cu_mpc_set_prec (rop->c, prec);
-   mpcr_set_inf (rop->r);
+   cu_mpcr_set_inf (rop->r);
 }
 
 
@@ -70,7 +70,7 @@ mpcb_set (mpcb_ptr rop, mpcb_srcptr op)
    if (rop != op) {
       cu_mpc_set_prec (rop->c, cu_mpc_get_prec (op->c));
       cu_mpc_set (rop->c, op->c, MPC_RNDNN);
-      mpcr_set (rop->r, op->r);
+      cu_mpcr_set (rop->r, op->r);
    }
 }
 
@@ -81,7 +81,7 @@ mpcb_set_inf (mpcb_ptr rop)
 {
    cu_mpc_set_prec (rop->c, 2);
    cu_mpc_set_ui_ui (rop->c, 0, 0, MPC_RNDNN);
-   mpcr_set_inf (rop->r);
+   cu_mpcr_set_inf (rop->r);
 }
 
 
@@ -112,18 +112,18 @@ mpcb_set_c (mpcb_ptr rop, mpc_srcptr op, mpfr_prec_t prec,
    if (   (cu_mpfr_zero_p (mpc_realref (op)) && err_re > 0)
        || (cu_mpfr_zero_p (mpc_imagref (op)) && err_im > 0)
        || !mpc_fin_p (op))
-       mpcr_set_inf (rop->r);
+       cu_mpcr_set_inf (rop->r);
    else {
-      mpcr_set_ui64_2si64 (relerr_re, (uint64_t) err_re,
+      cu_mpcr_set_ui64_2si64 (relerr_re, (uint64_t) err_re,
          (int64_t) (-cu_mpfr_get_prec (mpc_realref (op))));
          /* prop:relerror of algorithms.tex */
       if (MPC_INEX_RE (inex))
-         mpcr_add_rounding_error (relerr_re, prec, MPFR_RNDN);
-      mpcr_set_ui64_2si64 (relerr_im, (uint64_t) err_im,
+         cu_mpcr_add_rounding_error (relerr_re, prec, MPFR_RNDN);
+      cu_mpcr_set_ui64_2si64 (relerr_im, (uint64_t) err_im,
          (int64_t) (-cu_mpfr_get_prec (mpc_imagref (op))));
       if (MPC_INEX_IM (inex))
-         mpcr_add_rounding_error (relerr_im, prec, MPFR_RNDN);
-      mpcr_max (rop->r, relerr_re, relerr_im);
+         cu_mpcr_add_rounding_error (relerr_im, prec, MPFR_RNDN);
+      cu_mpcr_max (rop->r, relerr_re, relerr_im);
          /* prop:comrelerror in algorithms.tex */
    }
 }
@@ -141,7 +141,7 @@ mpcb_set_ui_ui (mpcb_ptr z, unsigned long int re, unsigned long int im,
       (mpfr_prec_t) (CHAR_BIT * sizeof (unsigned long int)));
    cu_mpc_set_prec (z->c, prec);
    cu_mpc_set_ui_ui (z->c, re, im, MPC_RNDNN);
-   mpcr_set_zero (z->r);
+   cu_mpcr_set_zero (z->r);
 }
 
 
@@ -159,7 +159,7 @@ mpcb_neg (mpcb_ptr z, mpcb_srcptr z1)
    }
 
    cu_mpc_neg (z->c, z1->c, MPC_RNDNN); /* exact */
-   mpcr_set (z->r, z1->r);
+   cu_mpcr_set (z->r, z1->r);
 }
 
 
@@ -184,12 +184,12 @@ mpcb_mul (mpcb_ptr z, mpcb_srcptr z1, mpcb_srcptr z2)
    z->c [0] = zc [0];
 
    /* generic error of multiplication */
-   mpcr_mul (r, z1->r, z2->r);
-   mpcr_add (r, r, z1->r);
-   mpcr_add (r, r, z2->r);
+   cu_mpcr_mul (r, z1->r, z2->r);
+   cu_mpcr_add (r, r, z1->r);
+   cu_mpcr_add (r, r, z2->r);
    /* error of rounding to nearest */
-   mpcr_add_rounding_error (r, p, MPFR_RNDN);
-   mpcr_set (z->r, r);
+   cu_mpcr_add_rounding_error (r, p, MPFR_RNDN);
+   cu_mpcr_set (z->r, r);
 }
 
 
@@ -202,15 +202,15 @@ mpcb_sqr (mpcb_ptr z, mpcb_srcptr z1)
    int overlap = (z == z1);
 
    /* Compute the error first in case there is overlap. */
-   mpcr_mul_2ui (r2, z1->r, 1);
-   mpcr_sqr (r, z1->r);
-   mpcr_add (r, r, r2);
-   mpcr_add_rounding_error (r, p, MPFR_RNDN);
+   cu_mpcr_mul_2ui (r2, z1->r, 1);
+   cu_mpcr_sqr (r, z1->r);
+   cu_mpcr_add (r, r, r2);
+   cu_mpcr_add_rounding_error (r, p, MPFR_RNDN);
 
    if (!overlap)
       mpcb_set_prec (z, p);
    cu_mpc_sqr (z->c, z1->c, MPC_RNDNN);
-   mpcr_set (z->r, r);
+   cu_mpcr_set (z->r, r);
 }
 
 __host__ __device__
@@ -269,20 +269,20 @@ mpcb_add (mpcb_ptr z, mpcb_srcptr z1, mpcb_srcptr z2)
    /* generic error of addition:
       r <= (|z1|*r1 + |z2|*r2) / |z1+z2|
         <= (|z1|*r1 + |z2|*r2) / |z| since we rounded towards 0 */
-   mpcr_c_abs_rnd (denom, zc, MPFR_RNDD);
-   mpcr_c_abs_rnd (r, z1->c, MPFR_RNDU);
-   mpcr_mul (r, r, z1->r);
-   mpcr_c_abs_rnd (s, z2->c, MPFR_RNDU);
-   mpcr_mul (s, s, z2->r);
-   mpcr_add (r, r, s);
-   mpcr_div (r, r, denom);
+   cu_mpcr_c_abs_rnd (denom, zc, MPFR_RNDD);
+   cu_mpcr_c_abs_rnd (r, z1->c, MPFR_RNDU);
+   cu_mpcr_mul (r, r, z1->r);
+   cu_mpcr_c_abs_rnd (s, z2->c, MPFR_RNDU);
+   cu_mpcr_mul (s, s, z2->r);
+   cu_mpcr_add (r, r, s);
+   cu_mpcr_div (r, r, denom);
    /* error of directed rounding */
-   mpcr_add_rounding_error (r, p, MPFR_RNDZ);
+   cu_mpcr_add_rounding_error (r, p, MPFR_RNDZ);
 
    if (overlap)
       cu_mpc_clear (z->c);
    z->c [0] = zc [0];
-   mpcr_set (z->r, r);
+   cu_mpcr_set (z->r, r);
 }
 
 
@@ -310,21 +310,21 @@ mpcb_sqrt (mpcb_ptr z, mpcb_srcptr z1)
       <= 0.5 * epsilon1 * (1 + epsilon1),
       see eq:propsqrt in algorithms.tex, together with a Taylor
       expansion of 1/sqrt(1-epsilon1) */
-   if (!mpcr_lt_half_p (z1->r))
-      mpcr_set_inf (r);
+   if (!cu_mpcr_lt_half_p (z1->r))
+      cu_mpcr_set_inf (r);
    else {
-      mpcr_set_one (r);
-      mpcr_add (r, r, z1->r);
-      mpcr_mul (r, r, z1->r);
-      mpcr_div_2ui (r, r, 1);
+      cu_mpcr_set_one (r);
+      cu_mpcr_add (r, r, z1->r);
+      cu_mpcr_mul (r, r, z1->r);
+      cu_mpcr_div_2ui (r, r, 1);
       /* error of rounding to nearest */
-      mpcr_add_rounding_error (r, p, MPFR_RNDN);
+      cu_mpcr_add_rounding_error (r, p, MPFR_RNDN);
    }
 
    if (!overlap)
       mpcb_set_prec (z, p);
    cu_mpc_sqrt (z->c, z1->c, MPC_RNDNN);
-   mpcr_set (z->r, r);
+   cu_mpcr_set (z->r, r);
 }
 
 
@@ -349,13 +349,13 @@ mpcb_div (mpcb_ptr z, mpcb_srcptr z1, mpcb_srcptr z2)
    z->c [0] = zc [0];
 
    /* generic error of division */
-   mpcr_add (r, z1->r, z2->r);
-   mpcr_set_one (s);
-   mpcr_sub_rnd (s, s, z2->r, MPFR_RNDD);
-   mpcr_div (r, r, s);
+   cu_mpcr_add (r, z1->r, z2->r);
+   cu_mpcr_set_one (s);
+   cu_mpcr_sub_rnd (s, s, z2->r, MPFR_RNDD);
+   cu_mpcr_div (r, r, s);
    /* error of rounding to nearest */
-   mpcr_add_rounding_error (r, p, MPFR_RNDN);
-   mpcr_set (z->r, r);
+   cu_mpcr_add_rounding_error (r, p, MPFR_RNDN);
+   cu_mpcr_set (z->r, r);
 }
 
 
@@ -364,7 +364,7 @@ void
 mpcb_div_2ui (mpcb_ptr z, mpcb_srcptr z1, unsigned long int e)
 {
    cu_mpc_div_2ui (z->c, z1->c, e, MPC_RNDNN);
-   mpcr_set (z->r, z1->r);
+   cu_mpcr_set (z->r, z1->r);
 }
 
 
@@ -388,9 +388,9 @@ mpcb_can_round (mpcb_srcptr op, mpfr_prec_t prec_re, mpfr_prec_t prec_im,
    mpfr_srcptr re, im;
    mpfr_exp_t exp_re, exp_im, exp_err;
 
-   if (mpcr_inf_p (op->r))
+   if (cu_mpcr_inf_p (op->r))
       return 0;
-   else if (mpcr_zero_p (op->r))
+   else if (cu_mpcr_zero_p (op->r))
       return 1;
 
    re = mpc_realref (op->c);
@@ -418,7 +418,7 @@ mpcb_can_round (mpcb_srcptr op, mpfr_prec_t prec_re, mpfr_prec_t prec_im,
       To call cu_mpfr_can_round, we only need the exponent in base 2,
       which is then bounded above by
                 1 + max (exp_re, exp_im) + exponent (epsilon) */
-   exp_err = 1 + MPC_MAX (exp_re, exp_im) + mpcr_get_exp (op->r);
+   exp_err = 1 + MPC_MAX (exp_re, exp_im) + cu_mpcr_get_exp (op->r);
 
    /* To check whether the rounding direction value can be determined
       when rounding to nearest, use the trick described in the

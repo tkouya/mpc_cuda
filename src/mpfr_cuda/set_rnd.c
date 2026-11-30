@@ -23,7 +23,6 @@ If not, see <https://www.gnu.org/licenses/>. */
 
 #include "mpfr-impl.h"
 
-MPFR_THREAD_VAR (mpfr_rnd_t, cu___gmpfr_default_rounding_mode, MPFR_RNDN)
 
 __host__ __device__
 void

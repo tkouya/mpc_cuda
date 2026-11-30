@@ -37,13 +37,14 @@ If not, see <https://www.gnu.org/licenses/>. */
 
 #include "invert_limb.h"
 
-/* CUDA: device-correct cu_mpfr_div.  MPFR's generic division path (precision >= 3
-   limbs) miscompiles on the device (returns inf) -- root-caused but the exact
-   construct resisted isolation (see docs/phase2-mpfr.md).  This is a
-   self-contained, correctly-rounded replacement built only on mpz primitives,
-   which ARE verified correct on the device.  Used on the device only; the host
-   keeps the upstream code. */
-__host__ __device__ static int
+/* CUDA: alternative cu_mpfr_div built only on mpz primitives (one exact integer
+   division, then rounding from the round and sticky bits).  It was introduced
+   when the upstream generic path (precision >= 3 limbs) returned inf on the
+   device at an early stage of the port, and was the device default up to
+   mpc_cuda 0.0.2.  With the current scripts the upstream routine passes the
+   full-significand verification on the device, so this routine is used only
+   when the library is built with -DMPC_CUDA_MPZ_DIV. */
+__host__ __device__ static inline int
 mpfr_div_cuda (mpfr_ptr q, mpfr_srcptr u, mpfr_srcptr v, mpfr_rnd_t rnd)
 {
   if (MPFR_UNLIKELY (MPFR_IS_SINGULAR (u) || MPFR_IS_SINGULAR (v)))
@@ -851,7 +852,7 @@ __host__ __device__
 MPFR_HOT_FUNCTION_ATTR int
 cu_mpfr_div (mpfr_ptr q, mpfr_srcptr u, mpfr_srcptr v, mpfr_rnd_t rnd_mode)
 {
-#ifdef __CUDA_ARCH__
+#ifdef MPC_CUDA_MPZ_DIV
   return mpfr_div_cuda (q, u, v, rnd_mode);
 #endif
   mp_size_t q0size, usize, vsize;

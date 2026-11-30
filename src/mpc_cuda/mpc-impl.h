@@ -221,7 +221,7 @@ __host__ __device__ __MPC_DECLSPEC char* cu_mpc_alloc_str (size_t);
 __host__ __device__ __MPC_DECLSPEC char* cu_mpc_realloc_str (char*, size_t, size_t);
 __host__ __device__ __MPC_DECLSPEC void cu_mpc_free_str (char*);
 __host__ __device__ __MPC_DECLSPEC mpfr_prec_t cu_mpc_ceil_log2 (mpfr_prec_t);
-__host__ __device__ __MPC_DECLSPEC int set_pi_over_2 (mpfr_ptr, int, mpfr_rnd_t);
+__host__ __device__ __MPC_DECLSPEC int cu_set_pi_over_2 (mpfr_ptr, int, mpfr_rnd_t);
 __host__ __device__ __MPC_DECLSPEC int cu_mpc_fix_inf (mpfr_t x, mpfr_rnd_t rnd);
 __host__ __device__ __MPC_DECLSPEC int cu_mpc_fix_zero (mpfr_t x, mpfr_rnd_t rnd);
 
