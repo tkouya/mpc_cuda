@@ -29,7 +29,7 @@ along with this program. If not, see http://www.gnu.org/licenses/ .
 */
 __host__ __device__
 int
-set_pi_over_2 (mpfr_ptr rop, int s, mpfr_rnd_t rnd)
+cu_set_pi_over_2 (mpfr_ptr rop, int s, mpfr_rnd_t rnd)
 {
   int inex;
 
@@ -76,7 +76,7 @@ cu_mpc_atan (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
         {
           if (cu_mpfr_inf_p (mpc_realref (op)))
             {
-              inex_re = set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
+              inex_re = cu_set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
               cu_mpfr_set_ui (mpc_imagref (rop), 0, MPFR_RNDN);
             }
           else
@@ -90,7 +90,7 @@ cu_mpc_atan (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
 
   if (cu_mpfr_inf_p (mpc_realref (op)) || cu_mpfr_inf_p (mpc_imagref (op)))
     {
-      inex_re = set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
+      inex_re = cu_set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
 
       cu_mpfr_set_ui (mpc_imagref (rop), 0, MPFR_RNDN);
       if (s_im)
@@ -209,7 +209,7 @@ cu_mpc_atan (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
                                    p_im + (rnd_im == MPFR_RNDN));
             } while (ok == 0);
 
-          inex_re = set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
+          inex_re = cu_set_pi_over_2 (mpc_realref (rop), -s_re, MPC_RND_RE (rnd));
           inex_im = cu_mpfr_set (mpc_imagref (rop), y, rnd_im);
           cu_mpfr_clear (y);
           cu_mpfr_clear (z);

@@ -87,6 +87,41 @@ typedef const __mpq_struct *mpq_srcptr;
 """
 
 
+_ONE_LINE_STATIC_RE = re.compile(
+    r"^static\s+(?!inline\b)[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*$")
+
+
+def attribute_static_definitions(text):
+    """Qualify the static helper functions that the generic GMP-style pass
+    (name at column 0 on its own line) does not see:
+      * definitions written on one line, `static T name (args)` followed by
+        the body (radius.c);
+      * a type line carrying a comment, `static int /* bool */` (asin.c).
+    Left unqualified they are host-only functions, and a call from device code
+    (diagnostic 20011, suppressed in the build) does nothing on the device:
+    e.g. mpc_asin then silently skips its Taylor-series branch."""
+    text = text.replace("static int /* bool */\n", "static int\n")
+    lines = text.split("\n")
+    out = []
+    for i, line in enumerate(lines):
+        sig = line
+        if line.startswith("static ") and "(" in line and ";" not in line:
+            j = i                      # signature continued on following lines
+            while sig.count("(") > sig.count(")") and j + 1 < len(lines) and j < i + 6:
+                j += 1
+                sig += " " + lines[j].strip()
+        m = _ONE_LINE_STATIC_RE.match(sig)
+        if m and (i == 0 or M.ATTR not in lines[i - 1]):
+            opn, close = M.find_body_span(lines, i)
+            if opn is not None:
+                body = "\n".join(lines[opn:close + 1])
+                if not M.HOST_ONLY_TOKEN_RE.search(body) \
+                        and m.group(1) not in M.HOST_ONLY_NAMES:
+                    out.append(M.ATTR)
+        out.append(line)
+    return "\n".join(out)
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit("usage: cudafy_mpc.py <mpc_src_dir> <out_dir>")
@@ -144,6 +179,8 @@ def main():
             text = text.replace('#include "mpc-impl.h"', stubs, 1)
 
         text = M.attribute_const_data(text)
+        if fn.endswith(".c"):
+            text = attribute_static_definitions(text)
         if fn.endswith(".h"):
             text = attribute_mpc_prototypes(text)
             text = M.attribute_definitions(text)

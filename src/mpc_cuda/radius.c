@@ -41,6 +41,7 @@ along with this program. If not, see http://www.gnu.org/licenses/ .
    without guaranteeing that these are tight. */
 
 
+__host__ __device__
 static void mpcr_add_one_ulp (mpcr_ptr r)
    /* Add 1 to the mantissa of the normalised r and renormalise. */
 {
@@ -52,6 +53,7 @@ static void mpcr_add_one_ulp (mpcr_ptr r)
 }
 
 
+__host__ __device__
 static unsigned int leading_bit (int64_t n)
    /* Assuming that n is a positive integer, return the position
       (from 0 to 62) of the leading bit, that is, the k such that
@@ -251,6 +253,7 @@ static unsigned int leading_bit (int64_t n)
 }
 
 
+__host__ __device__
 static void mpcr_normalise_rnd (mpcr_ptr r, mpfr_rnd_t rnd)
    /* The function computes a normalised value for the potentially
       unnormalised r; depending on whether rnd is MPFR_RNDU or MPFR_RNDD,
@@ -259,9 +262,9 @@ static void mpcr_normalise_rnd (mpcr_ptr r, mpfr_rnd_t rnd)
 {
    unsigned int k;
 
-   if (mpcr_zero_p (r))
+   if (cu_mpcr_zero_p (r))
       MPCR_EXP (r) = 0;
-   else if (!mpcr_inf_p (r)) {
+   else if (!cu_mpcr_inf_p (r)) {
       k = leading_bit (MPCR_MANT (r));
       if (k <= 30) {
          MPCR_MANT (r) <<= 30 - k;
@@ -277,6 +280,7 @@ static void mpcr_normalise_rnd (mpcr_ptr r, mpfr_rnd_t rnd)
 }
 
 
+__host__ __device__
 static void mpcr_normalise (mpcr_ptr r)
    /* The potentially unnormalised r is normalised with rounding up. */
 {
@@ -284,40 +288,40 @@ static void mpcr_normalise (mpcr_ptr r)
 }
 
 
-int mpcr_inf_p (mpcr_srcptr r)
+int cu_mpcr_inf_p (mpcr_srcptr r)
 {
    return MPCR_MANT (r) == -1;
 }
 
 
-int mpcr_zero_p (mpcr_srcptr r)
+int cu_mpcr_zero_p (mpcr_srcptr r)
 {
    return MPCR_MANT (r) == 0;
 }
 
 
-int mpcr_lt_half_p (mpcr_srcptr r)
+int cu_mpcr_lt_half_p (mpcr_srcptr r)
    /* Return true if r < 1/2, false otherwise. */
 {
-   return mpcr_zero_p (r) || MPCR_EXP (r) < -31;
+   return cu_mpcr_zero_p (r) || MPCR_EXP (r) < -31;
 }
 
 
-int mpcr_cmp (mpcr_srcptr r, mpcr_srcptr s)
+int cu_mpcr_cmp (mpcr_srcptr r, mpcr_srcptr s)
 {
-   if (mpcr_inf_p (r))
-      if (mpcr_inf_p (s))
+   if (cu_mpcr_inf_p (r))
+      if (cu_mpcr_inf_p (s))
          return 0;
       else
          return +1;
-   else if (mpcr_inf_p (s))
+   else if (cu_mpcr_inf_p (s))
       return -1;
-   else if (mpcr_zero_p (r))
-      if (mpcr_zero_p (s))
+   else if (cu_mpcr_zero_p (r))
+      if (cu_mpcr_zero_p (s))
          return 0;
       else
          return -1;
-   else if (mpcr_zero_p (s))
+   else if (cu_mpcr_zero_p (s))
       return +1;
    else if (MPCR_EXP (r) > MPCR_EXP (s))
       return +1;
@@ -332,37 +336,37 @@ int mpcr_cmp (mpcr_srcptr r, mpcr_srcptr s)
 }
 
 
-void mpcr_set_inf (mpcr_ptr r)
+void cu_mpcr_set_inf (mpcr_ptr r)
 {
    MPCR_MANT (r) = -1;
 }
 
 
-void mpcr_set_zero (mpcr_ptr r)
+void cu_mpcr_set_zero (mpcr_ptr r)
 {
    MPCR_MANT (r) = 0;
    MPCR_EXP (r) = 0;
 }
 
 
-void mpcr_set_one (mpcr_ptr r)
+void cu_mpcr_set_one (mpcr_ptr r)
 {
    MPCR_MANT (r) = ((int64_t) 1) << 30;
    MPCR_EXP (r) = -30;
 }
 
 
-void mpcr_set (mpcr_ptr r, mpcr_srcptr s)
+void cu_mpcr_set (mpcr_ptr r, mpcr_srcptr s)
 {
    r [0] = s [0];
 }
 
 
-void mpcr_set_ui64_2si64 (mpcr_ptr r, uint64_t mant, int64_t exp)
+void cu_mpcr_set_ui64_2si64 (mpcr_ptr r, uint64_t mant, int64_t exp)
    /* Set r to mant*2^exp, rounded up. */
 {
    if (mant == 0)
-      mpcr_set_zero (r);
+      cu_mpcr_set_zero (r);
    else {
       if (mant >= ((uint64_t) 1) << 63) {
          if (mant % 2 == 0)
@@ -378,27 +382,27 @@ void mpcr_set_ui64_2si64 (mpcr_ptr r, uint64_t mant, int64_t exp)
 }
 
 
-void mpcr_max (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
+void cu_mpcr_max (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
    /* Set r to the maximum of s and t. */
 {
-   if (mpcr_inf_p (s) || mpcr_inf_p (t))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set (r, t);
-   else if (mpcr_zero_p (t))
-      mpcr_set (r, s);
+   if (cu_mpcr_inf_p (s) || cu_mpcr_inf_p (t))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set (r, t);
+   else if (cu_mpcr_zero_p (t))
+      cu_mpcr_set (r, s);
    else if (MPCR_EXP (s) < MPCR_EXP (t))
-      mpcr_set (r, t);
+      cu_mpcr_set (r, t);
    else if (MPCR_EXP (s) > MPCR_EXP (t))
-      mpcr_set (r, s);
+      cu_mpcr_set (r, s);
    else if (MPCR_MANT (s) < MPCR_MANT (t))
-      mpcr_set (r, t);
+      cu_mpcr_set (r, t);
    else
-      mpcr_set (r, s);
+      cu_mpcr_set (r, s);
 }
 
 
-int64_t mpcr_get_exp (mpcr_srcptr r)
+int64_t cu_mpcr_get_exp (mpcr_srcptr r)
    /* Return the exponent e such that r = m * 2^e with m such that
       0.5 <= m < 1. */
 {
@@ -407,24 +411,25 @@ int64_t mpcr_get_exp (mpcr_srcptr r)
 
 void mpcr_out_str (FILE *f, mpcr_srcptr r)
 {
-   if (mpcr_inf_p (r))
+   if (cu_mpcr_inf_p (r))
       fprintf (f, "[@Inf@]");
-   else if (mpcr_zero_p (r))
+   else if (cu_mpcr_zero_p (r))
       fprintf (f, "[0]");
    else {
       fprintf (f, "[%" PRIi64 " %" PRIi64 "]", MPCR_MANT (r), MPCR_EXP (r));
    }
 }
 
+__host__ __device__
 static void mpcr_mul_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t,
     mpfr_rnd_t rnd)
     /* Set r to the product of s and t, rounded according to whether rnd
        is MPFR_RNDU or MPFR_RNDD. */
 {
-   if (mpcr_inf_p (s) || mpcr_inf_p (t))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s) || mpcr_zero_p (t))
-      mpcr_set_zero (r);
+   if (cu_mpcr_inf_p (s) || cu_mpcr_inf_p (t))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s) || cu_mpcr_zero_p (t))
+      cu_mpcr_set_zero (r);
    else {
       MPCR_MANT (r) = MPCR_MANT (s) * MPCR_MANT (t);
       MPCR_EXP (r) = MPCR_EXP (s) + MPCR_EXP (t);
@@ -433,18 +438,18 @@ static void mpcr_mul_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t,
 }
 
 
-void mpcr_mul (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
+void cu_mpcr_mul (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
 {
    mpcr_mul_rnd (r, s, t, MPFR_RNDU);
 }
 
 
-void mpcr_mul_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
+void cu_mpcr_mul_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
 {
-   if (mpcr_inf_p (s))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set_zero (r);
+   if (cu_mpcr_inf_p (s))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set_zero (r);
    else {
       MPCR_MANT (r) = MPCR_MANT (s);
       MPCR_EXP (r) = MPCR_EXP (s) + (int64_t) e;
@@ -452,12 +457,13 @@ void mpcr_mul_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
 }
 
 
-void mpcr_sqr (mpcr_ptr r, mpcr_srcptr s)
+void cu_mpcr_sqr (mpcr_ptr r, mpcr_srcptr s)
 {
    mpcr_mul_rnd (r, s, s, MPFR_RNDU);
 }
 
 
+__host__ __device__
 static void mpcr_add_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t,
    mpfr_rnd_t rnd)
     /* Set r to the sum of s and t, rounded according to whether rnd
@@ -474,12 +480,12 @@ static void mpcr_add_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t,
 {
    int64_t d;
 
-   if (mpcr_inf_p (s) || mpcr_inf_p (t))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set (r, t);
-   else if (mpcr_zero_p (t))
-      mpcr_set (r, s);
+   if (cu_mpcr_inf_p (s) || cu_mpcr_inf_p (t))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set (r, t);
+   else if (cu_mpcr_zero_p (t))
+      cu_mpcr_set (r, s);
    else {
       /* Now all numbers are finite and non-zero. */
       d = MPCR_EXP (s) - MPCR_EXP (t);
@@ -506,26 +512,26 @@ static void mpcr_add_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t,
 }
 
 
-void mpcr_add (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
+void cu_mpcr_add (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
 {
    mpcr_add_rnd (r, s, t, MPFR_RNDU);
 }
 
 
-void mpcr_sub_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t, mpfr_rnd_t rnd)
+void cu_mpcr_sub_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t, mpfr_rnd_t rnd)
    /* Set r to s - t, rounded according to whether rnd is MPFR_RNDU or
        MPFR_RNDD; if the result were negative, it is set to infinity. */
 {
    int64_t d;
    int cmp;
 
-   cmp = mpcr_cmp (s, t);
-   if (mpcr_inf_p (s) || mpcr_inf_p (t) || cmp < 0)
-      mpcr_set_inf (r);
+   cmp = cu_mpcr_cmp (s, t);
+   if (cu_mpcr_inf_p (s) || cu_mpcr_inf_p (t) || cmp < 0)
+      cu_mpcr_set_inf (r);
    else if (cmp == 0)
-      mpcr_set_zero (r);
-   else if (mpcr_zero_p (t))
-      mpcr_set (r, s);
+      cu_mpcr_set_zero (r);
+   else if (cu_mpcr_zero_p (t))
+      cu_mpcr_set (r, s);
    else {
       /* Now all numbers are positive and normalised, and s > t. */
       d = MPCR_EXP (s) - MPCR_EXP (t);
@@ -541,18 +547,18 @@ void mpcr_sub_rnd (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t, mpfr_rnd_t rnd)
 }
 
 
-void mpcr_sub (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
+void cu_mpcr_sub (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
 {
-   mpcr_sub_rnd (r, s, t, MPFR_RNDU);
+   cu_mpcr_sub_rnd (r, s, t, MPFR_RNDU);
 }
 
 
-void mpcr_div (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
+void cu_mpcr_div (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
 {
-   if (mpcr_inf_p (s) || mpcr_inf_p (t) || mpcr_zero_p (t))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set_zero (r);
+   if (cu_mpcr_inf_p (s) || cu_mpcr_inf_p (t) || cu_mpcr_zero_p (t))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set_zero (r);
    else {
       MPCR_MANT (r) = (MPCR_MANT (s) << 32) / MPCR_MANT (t) + 1;
       MPCR_EXP (r) = MPCR_EXP (s) - 32 - MPCR_EXP (t);
@@ -561,12 +567,12 @@ void mpcr_div (mpcr_ptr r, mpcr_srcptr s, mpcr_srcptr t)
 }
 
 
-void mpcr_div_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
+void cu_mpcr_div_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
 {
-   if (mpcr_inf_p (s))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set_zero (r);
+   if (cu_mpcr_inf_p (s))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set_zero (r);
    else {
       MPCR_MANT (r) = MPCR_MANT (s);
       MPCR_EXP (r) = MPCR_EXP (s) - (int64_t) e;
@@ -574,7 +580,7 @@ void mpcr_div_2ui (mpcr_ptr r, mpcr_srcptr s, unsigned long int e)
 }
 
 
-int64_t sqrt_int64 (int64_t n)
+int64_t cu_sqrt_int64 (int64_t n)
    /* Assuming that 2^30 <= n < 2^32, return ceil (sqrt (n*2^30)). */
 {
    uint64_t N, s, t;
@@ -603,21 +609,22 @@ int64_t sqrt_int64 (int64_t n)
 }
 
 
+__host__ __device__
 static void mpcr_sqrt_rnd (mpcr_ptr r, mpcr_srcptr s, mpfr_rnd_t rnd)
     /* Set r to the square root of s, rounded according to whether rnd is
        MPFR_RNDU or MPFR_RNDD. */
 {
-   if (mpcr_inf_p (s))
-      mpcr_set_inf (r);
-   else if (mpcr_zero_p (s))
-      mpcr_set_zero (r);
+   if (cu_mpcr_inf_p (s))
+      cu_mpcr_set_inf (r);
+   else if (cu_mpcr_zero_p (s))
+      cu_mpcr_set_zero (r);
    else {
       if (MPCR_EXP (s) % 2 == 0) {
-         MPCR_MANT (r) = sqrt_int64 (MPCR_MANT (s));
+         MPCR_MANT (r) = cu_sqrt_int64 (MPCR_MANT (s));
          MPCR_EXP (r) = MPCR_EXP (s) / 2 - 15;
       }
       else {
-         MPCR_MANT (r) = sqrt_int64 (2 * MPCR_MANT (s));
+         MPCR_MANT (r) = cu_sqrt_int64 (2 * MPCR_MANT (s));
          MPCR_EXP (r) = (MPCR_EXP (s) - 1) / 2 - 15;
       }
       /* Now we have 2^30 <= r < 2^31, so r is normalised;
@@ -630,12 +637,13 @@ static void mpcr_sqrt_rnd (mpcr_ptr r, mpcr_srcptr s, mpfr_rnd_t rnd)
 }
 
 
-void mpcr_sqrt (mpcr_ptr r, mpcr_srcptr s)
+void cu_mpcr_sqrt (mpcr_ptr r, mpcr_srcptr s)
 {
    mpcr_sqrt_rnd (r, s, MPFR_RNDU);
 }
 
 
+__host__ __device__
 static void mpcr_f_abs_rnd (mpcr_ptr r, mpfr_srcptr z, mpfr_rnd_t rnd)
    /* Set r to the absolute value of z, rounded according to rnd, which
       can be one of MPFR_RNDU or MPFR_RNDD. */
@@ -646,7 +654,7 @@ static void mpcr_f_abs_rnd (mpcr_ptr r, mpfr_srcptr z, mpfr_rnd_t rnd)
 
    neg = cu_mpfr_cmp_ui (z, 0);
    if (neg == 0)
-      mpcr_set_zero (r);
+      cu_mpcr_set_zero (r);
    else {
       cu_mpfr_init2 (zr, 31);
       cu_mpfr_frexp (&aux, zr, z, (rnd == MPFR_RNDU ? MPFR_RNDA : MPFR_RNDZ));
@@ -662,7 +670,7 @@ static void mpcr_f_abs_rnd (mpcr_ptr r, mpfr_srcptr z, mpfr_rnd_t rnd)
 }
 
 
-void mpcr_add_rounding_error (mpcr_ptr r, mpfr_prec_t p, mpfr_rnd_t rnd)
+void cu_mpcr_add_rounding_error (mpcr_ptr r, mpfr_prec_t p, mpfr_rnd_t rnd)
    /* Replace r, radius of a complex ball, by the new radius obtained after
       rounding both parts of the centre of the ball in direction rnd at
       precision t.
@@ -673,17 +681,17 @@ void mpcr_add_rounding_error (mpcr_ptr r, mpfr_prec_t p, mpfr_rnd_t rnd)
 {
    mpcr_t s;
 
-   mpcr_set_one (s);
-   mpcr_add (s, s, r);
+   cu_mpcr_set_one (s);
+   cu_mpcr_add (s, s, r);
    if (rnd == MPFR_RNDN)
-      mpcr_div_2ui (s, s, p);
+      cu_mpcr_div_2ui (s, s, p);
    else
-      mpcr_div_2ui (s, s, p-1);
-   mpcr_add (r, r, s);
+      cu_mpcr_div_2ui (s, s, p-1);
+   cu_mpcr_add (r, r, s);
 }
 
 
-void mpcr_c_abs_rnd (mpcr_ptr r, mpc_srcptr z, mpfr_rnd_t rnd)
+void cu_mpcr_c_abs_rnd (mpcr_ptr r, mpc_srcptr z, mpfr_rnd_t rnd)
     /* Compute a bound on cu_mpc_abs (z) in r.
        rnd can take either of the values MPFR_RNDU and MPFR_RNDD, and
        the function computes an upper or a lower bound, respectively. */
@@ -693,10 +701,10 @@ void mpcr_c_abs_rnd (mpcr_ptr r, mpc_srcptr z, mpfr_rnd_t rnd)
    mpcr_f_abs_rnd (re, mpc_realref (z), rnd);
    mpcr_f_abs_rnd (im, mpc_imagref (z), rnd);
 
-   if (mpcr_zero_p (re))
-      mpcr_set (r, im);
-   else if (mpcr_zero_p (im))
-      mpcr_set (r, re);
+   if (cu_mpcr_zero_p (re))
+      cu_mpcr_set (r, im);
+   else if (cu_mpcr_zero_p (im))
+      cu_mpcr_set (r, re);
    else {
       /* Squarings can be done exactly. */
       MPCR_MANT (u) = MPCR_MANT (re) * MPCR_MANT (re);

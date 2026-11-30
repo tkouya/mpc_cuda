@@ -25,12 +25,6 @@ If not, see <https://www.gnu.org/licenses/>. */
 /* Cache for emin and emax bounds.
    Contrary to other caches, it uses a fixed size for the mantissa,
    so there is no dynamic allocation, and no need to free them. */
-MPFR_RODATA static MPFR_THREAD_ATTR mpfr_exp_t previous_emin;
-MPFR_RODATA static MPFR_THREAD_ATTR mp_limb_t  bound_emin_limb[(32 - 1) / GMP_NUMB_BITS + 1];
-MPFR_RODATA static MPFR_THREAD_ATTR mpfr_t     bound_emin;
-MPFR_RODATA static MPFR_THREAD_ATTR mpfr_exp_t previous_emax;
-MPFR_RODATA static MPFR_THREAD_ATTR mp_limb_t  bound_emax_limb[(32 - 1) / GMP_NUMB_BITS + 1];
-MPFR_RODATA static MPFR_THREAD_ATTR mpfr_t     bound_emax;
 
 __host__ __device__
 int
@@ -39,6 +33,11 @@ cu_mpfr_exp (mpfr_ptr y, mpfr_srcptr x, mpfr_rnd_t rnd_mode)
   mpfr_exp_t expx;
   mpfr_prec_t precy;
   int inexact;
+  /* CUDA: per-call bounds (see tools/cudafy_mpfr.py) */
+  mp_limb_t  bound_emin_limb[(32 - 1) / GMP_NUMB_BITS + 1];
+  mpfr_t     bound_emin;
+  mp_limb_t  bound_emax_limb[(32 - 1) / GMP_NUMB_BITS + 1];
+  mpfr_t     bound_emax;
   MPFR_SAVE_EXPO_DECL (expo);
 
   MPFR_LOG_FUNC
@@ -71,7 +70,7 @@ cu_mpfr_exp (mpfr_ptr y, mpfr_srcptr x, mpfr_rnd_t rnd_mode)
 
   /* First, let's detect most overflow and underflow cases. */
   /* emax bound is cached. Check if the value in cache is ok */
-  if (MPFR_UNLIKELY (cu_mpfr_get_emax() != previous_emax))
+  /* CUDA: always recompute the emax bound */
     {
       /* Recompute the emax bound */
       mp_limb_t e_limb[MPFR_EXP_LIMB_SIZE];
@@ -88,7 +87,6 @@ cu_mpfr_exp (mpfr_ptr y, mpfr_srcptr x, mpfr_rnd_t rnd_mode)
       cu_mpfr_mul (bound_emax, expo.saved_emax < 0 ?
                 cu___gmpfr_const_log2_RNDD : cu___gmpfr_const_log2_RNDU,
                 e, MPFR_RNDU);
-      previous_emax = expo.saved_emax;
       MPFR_SAVE_EXPO_FREE (expo);
     }
 
@@ -100,7 +98,7 @@ cu_mpfr_exp (mpfr_ptr y, mpfr_srcptr x, mpfr_rnd_t rnd_mode)
     }
 
   /* emin bound is cached. Check if the value in cache is ok */
-  if (MPFR_UNLIKELY (cu_mpfr_get_emin() != previous_emin))
+  /* CUDA: always recompute the emin bound */
     {
       mp_limb_t e_limb[MPFR_EXP_LIMB_SIZE];
       mpfr_t e;
@@ -116,9 +114,9 @@ cu_mpfr_exp (mpfr_ptr y, mpfr_srcptr x, mpfr_rnd_t rnd_mode)
       MPFR_ASSERTD (inexact == 0);
       inexact = cu_mpfr_sub_ui (e, e, 2, MPFR_RNDN);
       MPFR_ASSERTD (inexact == 0);
-      cu_mpfr_const_log2 (bound_emin, expo.saved_emin < 0 ? MPFR_RNDU : MPFR_RNDD);
-      cu_mpfr_mul (bound_emin, bound_emin, e, MPFR_RNDD);
-      previous_emin = expo.saved_emin;
+      cu_mpfr_mul (bound_emin, expo.saved_emin < 0 ?
+                cu___gmpfr_const_log2_RNDU : cu___gmpfr_const_log2_RNDD,
+                e, MPFR_RNDD);
       MPFR_SAVE_EXPO_FREE (expo);
     }
 

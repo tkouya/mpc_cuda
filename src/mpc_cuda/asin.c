@@ -313,7 +313,8 @@ mpc_asin_large_pos (mpc_srcptr rop, mpc_ptr t, mpc_srcptr z, mpc_rnd_t rnd)
   return ok;
 }
 
-static int /* bool */
+__host__ __device__
+static int
 asin_taylor1 (int *inex, mpc_ptr rop, mpc_srcptr z, mpc_rnd_t rnd)
    /* Write z = x + i*y and assume |x| < 1/2 and |y| < 1/4, that is,
       Exp (x) <= -1 and Exp (y) <= -2; this also implies |z| < 1.
@@ -435,7 +436,7 @@ cu_mpc_asin (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
         {
           int inf_im = cu_mpfr_inf_p (mpc_imagref (op));
 
-          inex_re = set_pi_over_2 (mpc_realref (rop),
+          inex_re = cu_set_pi_over_2 (mpc_realref (rop),
              (cu_mpfr_signbit (mpc_realref (op)) ? -1 : 1), MPC_RND_RE (rnd));
           cu_mpfr_set_inf (mpc_imagref (rop), (cu_mpfr_signbit (mpc_imagref (op)) ? -1 : 1));
 
@@ -466,7 +467,7 @@ cu_mpc_asin (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
           else
             inex_im = cu_mpfr_acosh (mpc_imagref (rop), mpc_realref (op),
                                   MPC_RND_IM (rnd));
-          inex_re = set_pi_over_2 (mpc_realref (rop),
+          inex_re = cu_set_pi_over_2 (mpc_realref (rop),
              (cu_mpfr_signbit (mpc_realref (op)) ? -1 : 1), MPC_RND_RE (rnd));
           if (s_im)
             cu_mpc_conj (rop, rop, MPC_RNDNN);
@@ -483,7 +484,7 @@ cu_mpc_asin (mpc_ptr rop, mpc_srcptr op, mpc_rnd_t rnd)
           else
             inex_im = cu_mpfr_acosh (mpc_imagref (rop), minus_op_re,
                                   MPC_RND_IM (rnd));
-          inex_re = set_pi_over_2 (mpc_realref (rop),
+          inex_re = cu_set_pi_over_2 (mpc_realref (rop),
              (cu_mpfr_signbit (mpc_realref (op)) ? -1 : 1), MPC_RND_RE (rnd));
           if (s_im)
             cu_mpc_conj (rop, rop, MPC_RNDNN);

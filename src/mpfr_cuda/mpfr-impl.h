@@ -254,11 +254,36 @@ typedef struct __gmpfr_cache_s *mpfr_cache_ptr;
 #endif
 
 #if defined(__MPFR_WITHIN_MPFR) || !defined(MPFR_WIN_THREAD_SAFE_DLL)
-extern __device__ __managed__ mpfr_flags_t cu___gmpfr_flags;
-extern __device__ __managed__ mpfr_exp_t   cu___gmpfr_emin;
-extern __device__ __managed__ mpfr_exp_t   cu___gmpfr_emax;
-extern __device__ __managed__ mpfr_prec_t  cu___gmpfr_default_fp_bit_precision;
-extern __device__ __managed__ mpfr_rnd_t   cu___gmpfr_default_rounding_mode;
+/* CUDA: per-thread MPFR state (see tools/cudafy_mpfr.py) */
+extern __managed__ mpc_cuda_tstate_t *mpc_cuda_tstate_base;
+extern __managed__ size_t mpc_cuda_tstate_count;
+extern __device__ mpc_cuda_tstate_t mpc_cuda_tstate_shared;   /* device fallback */
+extern thread_local mpc_cuda_tstate_t mpc_cuda_tstate_host;   /* host           */
+__host__ __device__ static inline mpc_cuda_tstate_t *mpc_cuda_tstate_get (void) {
+#ifdef __CUDA_ARCH__
+  mpc_cuda_tstate_t *base = mpc_cuda_tstate_base;
+  if (base)
+    {
+      unsigned long bid = (unsigned long) blockIdx.x
+          + (unsigned long) gridDim.x * blockIdx.y
+          + (unsigned long) gridDim.x * gridDim.y * blockIdx.z;
+      unsigned long bsz = (unsigned long) blockDim.x * blockDim.y * blockDim.z;
+      unsigned long tid = bid * bsz + (unsigned long) threadIdx.x
+          + (unsigned long) blockDim.x * threadIdx.y
+          + (unsigned long) blockDim.x * blockDim.y * threadIdx.z;
+      if (tid < mpc_cuda_tstate_count)
+        return base + tid;
+    }
+  return &mpc_cuda_tstate_shared;
+#else
+  return &mpc_cuda_tstate_host;
+#endif
+}
+#define cu___gmpfr_flags                    (mpc_cuda_tstate_get ()->flags)
+#define cu___gmpfr_emin                     (mpc_cuda_tstate_get ()->emin)
+#define cu___gmpfr_emax                     (mpc_cuda_tstate_get ()->emax)
+#define cu___gmpfr_default_fp_bit_precision (mpc_cuda_tstate_get ()->default_prec)
+#define cu___gmpfr_default_rounding_mode    (mpc_cuda_tstate_get ()->default_rnd)
 extern MPFR_CACHE_ATTR  mpfr_cache_t cu___gmpfr_cache_const_euler;
 extern MPFR_CACHE_ATTR  mpfr_cache_t cu___gmpfr_cache_const_catalan;
 # ifndef MPFR_USE_LOGGING
@@ -2387,9 +2412,9 @@ struct mpfr_group_t {
 extern "C" {
 #endif
 
-MPFR_COLD_FUNCTION_ATTR __MPFR_DECLSPEC int
+__host__ __device__ MPFR_COLD_FUNCTION_ATTR __MPFR_DECLSPEC int
   cu_mpfr_underflow (mpfr_ptr, mpfr_rnd_t, int);
-MPFR_COLD_FUNCTION_ATTR __MPFR_DECLSPEC int
+__host__ __device__ MPFR_COLD_FUNCTION_ATTR __MPFR_DECLSPEC int
   cu_mpfr_overflow (mpfr_ptr, mpfr_rnd_t, int);
 
 __host__ __device__ __MPFR_DECLSPEC int cu_mpfr_add1 (mpfr_ptr, mpfr_srcptr, mpfr_srcptr, mpfr_rnd_t);

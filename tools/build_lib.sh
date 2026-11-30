@@ -40,7 +40,10 @@ DEFS="$(grep '^-D' tools/mpfr_cuda_defs.txt | tr '\n' ' ')"
 # -Xcompiler -fPIC: the objects feed BOTH the static archive (libmpc_cuda.a)
 # and the shared library (libmpc_cuda.so); a .so needs position-independent
 # host code, and PIC objects are equally fine inside the .a.
-SUP="-diag-suppress 20011 -fmad=false -Xcompiler -fPIC"
+# HOST_OPT: optimization of the HOST half of every object (nvcc passes no -O
+# to the host compiler by default, i.e. the host path would be built at -O0).
+HOST_OPT="${HOST_OPT--O2}"
+SUP="-diag-suppress 20011 -fmad=false -Xcompiler -fPIC${HOST_OPT:+ -Xcompiler $HOST_OPT}"
 CXX="${CXX:-g++}"
 AR="${AR:-ar}"
 NM="${NM:-nm}"
@@ -79,19 +82,24 @@ $NVCC -x cu -dc -arch=$ARCH $DEFS -I"$MPFR_CUDA" -Iinclude $SUP \
       "$MPFR_CUDA/mpfr-mini-gmp.c" -o "$BUILDDIR/mpfr_cuda/mpfr-mini-gmp.o" || {
   echo "!! failed to compile required object $MPFR_CUDA/mpfr-mini-gmp.c" >&2; exit 1; }
 
-echo ">> compile MPFR objects"
+# The per-function objects are independent: compile them JOBS at a time
+# (default: all cores; JOBS=1 gives the original sequential build).
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)}"
+export NVCC ARCH DEFS SUP BUILDDIR MPFR_CUDA MPC_CUDA
+
+echo ">> compile MPFR objects (JOBS=$JOBS)"
 for f in "$MPFR_CUDA"/*.c; do b=$(basename "$f" .c)
   case " $MPFR_FRAG " in *" $b "*) continue;; esac
   [ "$b" = mpfr-mini-gmp ] && continue   # already built above (required)
+  echo "$b"
+done | xargs -P "$JOBS" -I{} sh -c '
   $NVCC -x cu -dc -arch=$ARCH $DEFS -I"$MPFR_CUDA" -Iinclude $SUP \
-        "$f" -o "$BUILDDIR/mpfr_cuda/$b.o" 2>/dev/null || rm -f "$BUILDDIR/mpfr_cuda/$b.o"
-done
+        "$MPFR_CUDA/{}.c" -o "$BUILDDIR/mpfr_cuda/{}.o" 2>/dev/null || rm -f "$BUILDDIR/mpfr_cuda/{}.o"'
 
-echo ">> compile MPC objects"
-for f in "$MPC_CUDA"/*.c; do b=$(basename "$f" .c)
+echo ">> compile MPC objects (JOBS=$JOBS)"
+for f in "$MPC_CUDA"/*.c; do basename "$f" .c; done | xargs -P "$JOBS" -I{} sh -c '
   $NVCC -x cu -dc -arch=$ARCH $DEFS -I"$MPC_CUDA" -I"$MPFR_CUDA" -Iinclude $SUP \
-        "$f" -o "$BUILDDIR/mpc_cuda/$b.o" 2>/dev/null || rm -f "$BUILDDIR/mpc_cuda/$b.o"
-done
+        "$MPC_CUDA/{}.c" -o "$BUILDDIR/mpc_cuda/{}.o" 2>/dev/null || rm -f "$BUILDDIR/mpc_cuda/{}.o"'
 
 # --- prune to a self-consistent object set ---------------------------------
 # A few upstream sources cannot be ported (FILE* I/O, missing mini-gmp helpers)

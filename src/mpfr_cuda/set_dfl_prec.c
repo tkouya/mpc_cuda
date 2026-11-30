@@ -23,8 +23,6 @@ If not, see <https://www.gnu.org/licenses/>. */
 #include "mpfr-impl.h"
 
 /* default is IEEE double precision, i.e. 53 bits */
-MPFR_THREAD_VAR (mpfr_prec_t, cu___gmpfr_default_fp_bit_precision,
-                 IEEE_DBL_MANT_DIG)
 
 __host__ __device__
 void

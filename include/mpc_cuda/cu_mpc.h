@@ -322,7 +322,7 @@ __host__ __device__ __CU_MPC_DECLSPEC void cu_mpcr_sub_rnd (cu_mpcr_ptr r, cu_mp
 __host__ __device__ __CU_MPC_DECLSPEC void cu_mpcr_div (cu_mpcr_ptr r, cu_mpcr_srcptr s, cu_mpcr_srcptr t);
 __host__ __device__ __CU_MPC_DECLSPEC void cu_mpcr_div_2ui (cu_mpcr_ptr r, cu_mpcr_srcptr s,
    unsigned long int e);
-__host__ __device__ __CU_MPC_DECLSPEC int64_t sqrt_int64 (int64_t n);
+__host__ __device__ __CU_MPC_DECLSPEC int64_t cu_sqrt_int64 (int64_t n);
 __host__ __device__ __CU_MPC_DECLSPEC void cu_mpcr_sqrt (cu_mpcr_ptr r, cu_mpcr_srcptr s);
 __host__ __device__ __CU_MPC_DECLSPEC void cu_mpcr_add_rounding_error (cu_mpcr_ptr r, cu_mpfr_prec_t p,
    cu_mpfr_rnd_t rnd);

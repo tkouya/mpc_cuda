@@ -68,13 +68,13 @@ eta_series (mpcb_ptr eta, mpcb_srcptr q, mpfr_exp_t expq, int N)
    /* Compute the relative error due to the truncation of the series
       as explained in algorithms.tex. */
    M = (3 * (N+1) - 1) * (N+1) / 2;
-   mpcr_set_one (r);
-   mpcr_div_2ui (r, r, (unsigned long int) (- (M * expq + 1)));
+   cu_mpcr_set_one (r);
+   cu_mpcr_div_2ui (r, r, (unsigned long int) (- (M * expq + 1)));
 
    /* Compose the two relative errors. */
-   mpcr_mul (r2, r, eta->r);
-   mpcr_add (eta->r, eta->r, r);
-   mpcr_add (eta->r, eta->r, r2);
+   cu_mpcr_mul (r2, r, eta->r);
+   cu_mpcr_add (eta->r, eta->r, r);
+   cu_mpcr_add (eta->r, eta->r, r2);
 
    mpcb_clear (q2);
    mpcb_clear (qn);
@@ -109,7 +109,7 @@ mpcb_eta_q24 (mpcb_ptr eta, mpcb_srcptr q24)
       assuming that r < sqrt 2 - 1, which is the case for r < 1/4
       or Exp r < -1.
       Then Exp (|q|) <= max (Exp x, Exp y) + 1. */
-   if (mpcr_inf_p (q->r) || mpcr_get_exp (q->r) >= -1)
+   if (cu_mpcr_inf_p (q->r) || cu_mpcr_get_exp (q->r) >= -1)
       mpcb_set_inf (eta);
    else {
       expq = MPC_MAX (cu_mpfr_get_exp (mpc_realref (q->c)),
