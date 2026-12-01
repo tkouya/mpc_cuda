@@ -203,8 +203,8 @@ for m in MACH:
     if os.path.exists(pth):
         fx = [r for r in csv.reader(open(pth)) if len(r) > 9 and r[1] == 'func']; break
 if fx:
-    G1 = ['div', 'sqrt', 'cbrt', 'exp', 'expm1', 'log', 'log1p', 'atan', 'sinh', 'cosh', 'atanh', 'pow', 'cdiv', 'csqrt']
-    GROUPS = [('group 1', G1), (r'\code{sin}, \code{cos}, \code{tan}', ['sin', 'cos', 'tan']),
+    G1 = ['div', 'sqrt', 'cbrt', 'exp', 'expm1', 'log1p', 'atan', 'sinh', 'cosh', 'atanh', 'pow', 'cdiv', 'csqrt']
+    GROUPS = [('group 1', G1), (r'\code{log}', ['log']), (r'\code{sin}, \code{cos}, \code{tan}', ['sin', 'cos', 'tan']),
               (r'\code{asin}', ['asin']), (r'\code{acos}', ['acos']),
               (r'complex \code{log}', ['clog']),
               (r'complex \code{exp}, \code{sin}, \code{cos}, \code{sinh}, \code{cosh}', ['cexp', 'csin', 'ccos', 'csinh', 'ccosh']),
@@ -216,12 +216,26 @@ if fx:
         for ci, (cname, classes) in enumerate((('ordinary', ('common', 'tiny', 'large')), ('critical', ('crit',)))):
             cells = [label if ci == 0 else '', cname]
             for pb in PBS:
-                v = [float(r[9]) for r in fx if r[2] in fl and r[3] in classes and int(r[4]) == pb]
-                cells.append(ulp_tex(max(v)) if v else TBD)
+                rr = [r for r in fx if r[2] in fl and r[3] in classes and int(r[4]) == pb]
+                v = [float(r[9]) for r in rr]; ncr = sum(int(r[7]) for r in rr)
+                c = ulp_tex(max(v)) if v else TBD
+                # largest error printed as 0.5 although some results are not correctly rounded
+                if v and ncr and max(v) <= 0.5000005: c += r'$^{\ast}$'
+                cells.append(c)
             lines.append(' & '.join(cells) + r' \\')
     lines += [r'\bottomrule', r'\end{tabular}']
     write('fixed_ulp.tex', lines)
     digest.append('fixed ulp: in-domain evaluations = %d' % sum(int(r[6]) for r in fx))
+    for label, fl in GROUPS:
+        rr = [r for r in fx if r[2] in fl]
+        digest.append('fixed ulp %s: in-domain %d, not correctly rounded %d (ordinary %d, critical %d), >=1ulp %d' % (
+            label, sum(int(r[6]) for r in rr), sum(int(r[7]) for r in rr),
+            sum(int(r[7]) for r in rr if r[3] != 'crit'), sum(int(r[7]) for r in rr if r[3] == 'crit'), sum(int(r[8]) for r in rr)))
+    for m in MACH:
+        q = os.path.join(RES[m], 'fixed_ulp_div1024.log')
+        if os.path.exists(q):
+            d = [l.strip().split(',') for l in open(q) if l.startswith('CSV,')]
+            digest.append('fixed ulp 1024-bit division (%s): %s' % (m, '; '.join('%s %s: %s in domain, %s not CR, max %s' % (r[3], r[4], r[7], r[8], r[10]) for r in d)))
 
 # ------------------------------------------------------------------------- verify
 for m in MACH:

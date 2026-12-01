@@ -1,0 +1,15 @@
+% per-iteration speedup over the fastest CPU configuration at the four corners (n, bits)
+\begin{tabular}{lll rrrr}
+\toprule
+method & problem & GPU & (32,128) & (192,128) & (32,1024) & (192,1024) \\
+\midrule
+ABERTH & Wilkinson & \texttt{cu\_mpc} & 0.17 & 0.88 & 0.07 & 0.64 \\
+ABERTH & Wilkinson & \texttt{cu\_fcomplex} & 2.02 & 16.45 & 0.33 & 2.76 \\
+ABERTH & Chebyshev & \texttt{cu\_mpc} & 0.17 & 0.85 & 0.10 & 0.67 \\
+ABERTH & Chebyshev & \texttt{cu\_fcomplex} & 2.08 & 15.79 & 0.34 & 2.90 \\
+STS & Wilkinson & \texttt{cu\_mpc} & 0.02 & 0.13 & 0.02 & 0.18 \\
+STS & Wilkinson & \texttt{cu\_fcomplex} & 0.20 & 0.65 & 0.03 & 0.14 \\
+STS & Chebyshev & \texttt{cu\_mpc} & 0.02 & 0.13 & 0.02 & 0.19 \\
+STS & Chebyshev & \texttt{cu\_fcomplex} & 0.21 & 0.69 & 0.03 & 0.14 \\
+\bottomrule
+\end{tabular}

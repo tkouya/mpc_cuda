@@ -1,0 +1,22 @@
+% iterations of CPU / cu_mpc / cu_fcomplex and forward error of cu_fcomplex
+% (max_i |x_i - xi_i| against reference roots of the rounded-coefficient polynomial)
+% '*': criterion not met within the iteration limit; '+': stopped because max|correction| stagnated; '--': not available
+\begin{tabular}{llrrrrrrrrrrrr}
+\hline
+ &  & \multicolumn{4}{c}{256 bit} & \multicolumn{4}{c}{512 bit} & \multicolumn{4}{c}{1024 bit} \\
+algo & $n$ & it$_c$ & it$_m$ & it$_f$ & fwd.\ err. & it$_c$ & it$_m$ & it$_f$ & fwd.\ err. & it$_c$ & it$_m$ & it$_f$ & fwd.\ err. \\ \hline
+\multirow{6}{*}{ABERTH} & 32 & 9 & 9 & 9 & 5.5e-73 & 9 & 9 & 9 & 6.9e-150 & 10 & 10 & 10 & 4.1e-304 \\
+ & 64 & 15 & 15 & 15 & 1.7e-67 & 15 & 15 & 15 & 2.7e-144 & 15 & 15 & 15 & 1.6e-298 \\
+ & 96 & 19 & 19 & 19 & 3.2e-61 & 19 & 19 & 19 & 2.2e-138 & 20 & 20 & 20 & 3.1e-292 \\
+ & 128 & 125+ & 125+ & 125+ & 1.5e-55 & 25 & 25 & 25 & 2.3e-132 & 25 & 25 & 25 & 1.4e-286 \\
+ & 160 & 151+ & 129+ & 129+ & 2.6e-49 & 30 & 30 & 30 & 2.6e-126 & 30 & 30 & 30 & 2.8e-280 \\
+ & 192 & 229+ & 135+ & 135+ & 2.4e-43 & 35 & 35 & 35 & 4.0e-120 & 35 & 35 & 35 & 1.4e-274 \\
+\hline
+\multirow{6}{*}{STS} & 32 & 10 & 10 & 10 & 4.4e-73 & 11 & 11 & 11 & 2.1e-150 & 11 & 11 & 11 & 2.1e-304 \\
+ & 64 & 16 & 16 & 16 & 1.9e-67 & 17 & 17 & 17 & 1.8e-144 & 17 & 17 & 17 & 7.1e-299 \\
+ & 96 & 22 & 22 & 22 & 9.7e-62 & 22 & 22 & 22 & 1.0e-138 & 22 & 22 & 22 & 8.8e-293 \\
+ & 128 & 164+ & 129+ & 164+ & 1.4e-55 & 27 & 27 & 27 & 1.5e-132 & 27 & 27 & 27 & 1.1e-286 \\
+ & 160 & 168+ & 134+ & 168+ & 1.4e-49 & 32 & 32 & 32 & 7.1e-127 & 32 & 32 & 32 & 1.1e-280 \\
+ & 192 & 175+ & 139+ & 175+ & 2.1e-43 & 35 & 35 & 35 & 1.2e-120 & 35 & 35 & 35 & 5.7e-275 \\
+\hline
+\end{tabular}

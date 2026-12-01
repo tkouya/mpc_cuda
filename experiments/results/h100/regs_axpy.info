@@ -1,0 +1,4 @@
+nvcc: Cuda compilation tools, release 13.0, V13.0.88 Build cuda_13.0.r13.0/compiler.36424714_0 
+mpc_cuda: EXPERIMENTS/mpc_cuda commit unknown
+archs: sm_121 sm_90
+2026年 12月  1日 火曜日 09:29:09 JST

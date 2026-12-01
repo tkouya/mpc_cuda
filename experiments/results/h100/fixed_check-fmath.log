@@ -1,0 +1,23 @@
+mkdir -p build
+/usr/local/cuda/bin/nvcc -arch=sm_90 -O3 -fmad=false -Iinclude -IHOME/local/include \
+    tools/test_fmath.cu  -o build/test_fmath  -LHOME/local/lib -Xlinker -rpath -Xlinker HOME/local/lib -lmpc -lmpfr -lgmp && ./build/test_fmath
+=== cu_fp Phase-2 elementary, max ULP vs MPFR, 5000 samples ===
+PB=  64 : exp 0.00 log 0.00 expm1 0.00 log1p 0.00 sin 0.00 cos 0.00 tan 0.00 atan 0.00 sinh 0.00 cosh 0.00  ULP
+PB= 128 : exp 0.00 log 0.00 expm1 0.00 log1p 0.00 sin 0.00 cos 0.00 tan 0.00 atan 0.00 sinh 0.00 cosh 0.00  ULP
+PB= 256 : exp 0.00 log 0.00 expm1 0.00 log1p 0.00 sin 0.00 cos 0.00 tan 0.00 atan 0.00 sinh 0.00 cosh 0.00  ULP
+PB= 512 : exp 0.00 log 0.00 expm1 0.00 log1p 0.00 sin 0.00 cos 0.00 tan 0.00 atan 0.00 sinh 0.00 cosh 0.00  ULP
+PB=1024 : exp 0.00 log 0.00 expm1 0.00 log1p 0.00 sin 0.00 cos 0.00 tan 0.00 atan 0.00 sinh 0.00 cosh 0.00  ULP
+/usr/local/cuda/bin/nvcc -arch=sm_90 -O3 -fmad=false -Iinclude -IHOME/local/include \
+    tools/test_fmath3.cu -o build/test_fmath3 -LHOME/local/lib -Xlinker -rpath -Xlinker HOME/local/lib -lmpc -lmpfr -lgmp && ./build/test_fmath3
+=== cu_fp Phase-3 (asin/acos/atanh/pow) max ULP vs MPFR, 5000 samples ===
+PB=  64 : asin 0.00 acos 0.00 atanh 0.00 pow 0.00  ULP
+PB= 128 : asin 0.00 acos 0.00 atanh 0.00 pow 0.00  ULP
+PB= 256 : asin 0.00 acos 0.00 atanh 0.00 pow 0.00  ULP
+PB= 512 : asin 0.00 acos 0.00 atanh 0.00 pow 0.00  ULP
+PB=1024 : asin 0.00 acos 0.00 atanh 0.00 pow 0.00  ULP
+/usr/local/cuda/bin/nvcc -arch=sm_90 -O3 -fmad=false -Iinclude -IHOME/local/include \
+    tools/test_fcmath.cu -o build/test_fcmath -LHOME/local/lib -Xlinker -rpath -Xlinker HOME/local/lib -lmpc -lmpfr -lgmp && ./build/test_fcmath
+=== cu_fp Phase-4 complex elementary, max ULP vs MPC, 3000 samples ===
+PB=  64 : cexp 0.00 clog 0.00 csqrt 0.00 csin 0.00 ccos 0.00 ctan 0.00 csinh 0.00 ccosh 0.00  ULP
+PB= 128 : cexp 0.00 clog 0.00 csqrt 0.00 csin 0.00 ccos 0.00 ctan 0.00 csinh 0.00 ccosh 0.00  ULP
+PB= 256 : cexp 0.00 clog 0.00 csqrt 0.00 csin 0.00 ccos 0.00 ctan 0.00 csinh 0.00 ccosh 0.00  ULP

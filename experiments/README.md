@@ -2,17 +2,25 @@
 
 Programs, scripts and raw results of the experiments reported in the paper on
 mpc_cuda (verification against the system MPFR/MPC, kernel benchmarks, real
-AXPY, polynomial root-finding).  The numbers in `results/gb10/` were measured
-with the library at commit `83c78d6` on an NVIDIA DGX Spark (GB10, `sm_121`,
-CUDA 13.0, GCC 13.3).
+AXPY, polynomial root-finding).  The numbers were measured with the library
+at commit `83c78d6` on two machines (CUDA 13.0, GCC 13.3):
+
+- `results/gb10/`: NVIDIA DGX Spark (GB10, `sm_121`, 20 CPU cores)
+- `results/h100/`: NVIDIA H100 NVL (`sm_90`), 2 x Xeon Gold 6526Y (32 cores)
+- `results/gb10_root_mpc140/`: the first GB10 root-finding run, in which the
+  CPU baseline was linked with the installed MPC 1.4.0 instead of 1.4.1.  It
+  is kept because it shows how strongly the iteration counts with symmetric
+  initial values depend on rounding-level details (`root_conv_sym.csv`); all
+  other results of the paper use MPC 1.4.1 (`rootfinding/build.sh` now links
+  the reference MPC statically).
 
 Only programs that use mpc_cuda itself are distributed here; the system
 GMP 6.3.0 / MPFR 4.2.2 / MPC 1.4.1 (the upstream of the port) serve as the
 reference for the verification and as the CPU baseline.  The comparison
 programs for **other GPU multiple-precision libraries (CUMP, CAMPARY,
 MPRES-BLAS)** and the sources of those libraries are **not** included; their
-measured results are kept in `results/gb10/` (`axpy_times.csv`, `mpres_*.csv`,
-...) as data only.  The scripts skip these comparisons when the programs are
+measured results are kept in `results/gb10/` and `results/h100/`
+(`axpy_times.csv`, `mpres_*.csv`, ...) as data only.  The scripts skip these comparisons when the programs are
 absent.
 
 ## Requirements
@@ -50,9 +58,28 @@ In `verify`, mismatches or device errors in the *shared-state* control
 experiment (`verify_shared.csv`) are the expected outcome; the criterion is
 zero mismatches in `verify.csv`.
 
-`verify/mpfr_div_tie_repro.c` is a stand-alone program (system MPFR only)
-showing the rounding of some exact midpoints by `mpfr_div` of MPFR 4.2.2 that
-was observed during the verification.
+### `mpfr_div` and exact midpoints
+
+During the verification we observed that `mpfr_div` of MPFR 4.2.2 rounds some
+exact midpoints away from even when the precision of the quotient is 63 mod 64
+bits and the divisor is longer than the quotient.  The following stand-alone
+files (GMP and MPFR only) document this; the issue was reported to the MPFR
+developers on 2026-12-01.
+
+- `verify/div_tie_min.c`: one instance
+- `verify/mpfr_div_tie_repro.c`: frequency for several precisions
+- `verify/div_check.c`: comparison of `mpfr_div` with quotients and ternary
+  signs computed with `mpz` in the five rounding modes
+- `verify/div_tie.patch`: the change of `src/div.c` (MPFR 4.2.2) with which
+  `div_check.c` reports no difference
+
+### Additional checks (GB10 only)
+
+- 1024-bit real and complex division of the fixed-precision layer: build
+  `fixed_check/ulp_check.cu` with `-DPBSEL=1024 -DULP_DIVONLY`
+  (`results/gb10/fixed_ulp_div1024.log`)
+- AXPY of `cu_freal` with and without the truncated product
+  (`-DCU_FP_DEV_MULHIGH_MAX_N=3`): `results/gb10/axpy_freal_trunc.csv`
 
 ## Post-processing
 

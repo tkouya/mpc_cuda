@@ -1,0 +1,6 @@
+machine,pass,blocks,threads_per_block,exit_status,cases,value_mismatch,ternary_mismatch,flag_mismatch
+h100,shared,1,1,completed,50000,0,0,0
+h100,shared,1,2,completed,50000,0,0,7054
+h100,shared,1,32,completed,50000,1,0,30543
+h100,shared,32,256,kernel_aborted,,,,
+h100,sharedrange,32,256,kernel_aborted,,,,

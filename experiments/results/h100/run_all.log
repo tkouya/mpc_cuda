@@ -1,0 +1,18 @@
+[08:24:54] BEGIN lib
+[08:27:00] END   lib ok (126 s)
+[08:27:00] BEGIN fixed
+[09:10:49] END   fixed ok (2629 s)
+[09:10:49] BEGIN verify
+[09:17:28] END   verify ok (399 s)
+[09:17:28] BEGIN kernels
+[09:19:42] END   kernels FAILED (exit 1, see EXPERIMENTS/results/h100/step_kernels.log)
+[09:19:42] BEGIN axpy
+[09:35:35] END   axpy ok (953 s)
+[09:35:35] BEGIN mpres
+[10:11:15] END   mpres ok (2140 s)
+[10:11:15] BEGIN root
+[11:51:21] END   root ok (6006 s)
+[11:51:21] all steps finished; results in EXPERIMENTS/results/h100
+[11:54:53] END   kernels rerun (rt_bench slab skip patch) exit/time above
+[12:17:10] mpres rerun with MPRES_STACK=65536 (1126 s); default-stack results kept as *_defaultstack
+[12:18:12] mpres: main CSVs restored to default-stack run (stack size found irrelevant: failures are intermittent); 64 KB rerun kept as *_stack64k

@@ -1,0 +1,105 @@
+== date
+2026-12-01T08:24:53+09:00
+== uname
+Linux h100 6.8.0-88-generic #89-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 11 01:02:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+== nvidia-smi
+Tue Dec  1 08:24:54 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.105.08             Driver Version: 580.105.08     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H100 NVL                On  |   00000000:2A:00.0 Off |                    0 |
+| N/A   39C    P0             60W /  400W |      14MiB /  95830MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA H100 NVL                On  |   00000000:3D:00.0 Off |                    0 |
+| N/A   39C    P0             61W /  400W |      14MiB /  95830MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   2  NVIDIA H100 NVL                On  |   00000000:AB:00.0 Off |                    0 |
+| N/A   38C    P0             61W /  400W |      14MiB /  95830MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+|   3  NVIDIA H100 NVL                On  |   00000000:BD:00.0 Off |                    0 |
+| N/A   38C    P0             59W /  400W |      14MiB /  95830MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            2753      G   /usr/lib/xorg/Xorg                        4MiB |
+|    1   N/A  N/A            2753      G   /usr/lib/xorg/Xorg                        4MiB |
+|    2   N/A  N/A            2753      G   /usr/lib/xorg/Xorg                        4MiB |
+|    3   N/A  N/A            2753      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+index, name, memory.total [MiB], driver_version
+0, NVIDIA H100 NVL, 95830 MiB, 580.105.08
+1, NVIDIA H100 NVL, 95830 MiB, 580.105.08
+2, NVIDIA H100 NVL, 95830 MiB, 580.105.08
+3, NVIDIA H100 NVL, 95830 MiB, 580.105.08
+== nvcc
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+== gcc
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+== cpu
+アーキテクチャ:                       x86_64
+CPU 操作モード:                       32-bit, 64-bit
+Address sizes:                        46 bits physical, 57 bits virtual
+バイト順序:                           Little Endian
+CPU:                                  32
+オンラインになっている CPU のリスト:  0-31
+ベンダー ID:                          GenuineIntel
+モデル名:                             INTEL(R) XEON(R) GOLD 6526Y
+CPU ファミリー:                       6
+モデル:                               207
+コアあたりのスレッド数:               1
+ソケットあたりのコア数:               16
+ソケット数:                           2
+ステッピング:                         2
+CPU(s) scaling MHz:                   26%
+CPU 最大 MHz:                         3900.0000
+CPU 最小 MHz:                         800.0000
+BogoMIPS:                             5600.00
+フラグ:                               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user
+仮想化:                               VT-x
+L1d キャッシュ:                       1.5 MiB (32 instances)
+L1i キャッシュ:                       1 MiB (32 instances)
+L2 キャッシュ:                        64 MiB (32 instances)
+L3 キャッシュ:                        75 MiB (2 instances)
+NUMA ノード数:                        2
+NUMA ノード 0 CPU:                    0-15
+NUMA ノード 1 CPU:                    16-31
+Vulnerability Gather data sampling:   Not affected
+Vulnerability Itlb multihit:          Not affected
+Vulnerability L1tf:                   Not affected
+Vulnerability Mds:                    Not affected
+Vulnerability Meltdown:               Not affected
+Vulnerability Mmio stale data:        Not affected
+Vulnerability Reg file data sampling: Not affected
+Vulnerability Retbleed:               Not affected
+Vulnerability Spec rstack overflow:   Not affected
+Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S
+Vulnerability Srbds:                  Not affected
+Vulnerability Tsx async abort:        Not affected
+Vulnerability Vmscape:                Mitigation; IBPB before exit to userspace
+== mem
+               total        used        free      shared  buff/cache   available
+Mem:            1007          13         990           0           8         993
+Swap:              7           0           7
+== env
+MACHINE=h100
+CUDA_ARCH=sm_90
+CUDA_VISIBLE_DEVICES=0
+GMP_PREFIX=HOME/local

@@ -186,6 +186,7 @@ k_func (int n, int fn, const cu_freal<PB> *A, const cu_freal<PB> *B, cu_freal<PB
   switch (fn)
     {
     case F_DIV:   R[i] = cu_fdiv<PB> (x, B[i]); break;
+#ifndef ULP_DIVONLY   /* -DULP_DIVONLY: real and complex division only (used for the 1024-bit check) */
     case F_SQRT:  R[i] = cu_sqrt<PB> (x); break;
     case F_CBRT:  R[i] = cu_cbrt<PB> (x); break;
     case F_EXP:   R[i] = cu_exp<PB> (x); break;
@@ -202,6 +203,7 @@ k_func (int n, int fn, const cu_freal<PB> *A, const cu_freal<PB> *B, cu_freal<PB
     case F_ACOS:  R[i] = cu_acos<PB> (x); break;
     case F_ATANH: R[i] = cu_atanh<PB> (x); break;
     case F_POW:   R[i] = cu_pow<PB> (x, B[i]); break;
+#endif
     }
 }
 template<int PB> __global__ void
@@ -212,6 +214,7 @@ k_cfunc (int n, int fn, const cu_fcomplex<PB> *A, const cu_fcomplex<PB> *B, cu_f
   switch (fn)
     {
     case G_CDIV:  R[i] = cu_cdiv<PB> (z, B[i]); break;
+#ifndef ULP_DIVONLY
     case G_CEXP:  R[i] = cu_cexp<PB> (z); break;
     case G_CLOG:  R[i] = cu_clog<PB> (z); break;
     case G_CSQRT: R[i] = cu_csqrt<PB> (z); break;
@@ -220,6 +223,7 @@ k_cfunc (int n, int fn, const cu_fcomplex<PB> *A, const cu_fcomplex<PB> *B, cu_f
     case G_CTAN:  R[i] = cu_ctan<PB> (z); break;
     case G_CSINH: R[i] = cu_csinh<PB> (z); break;
     case G_CCOSH: R[i] = cu_ccosh<PB> (z); break;
+#endif
     }
 }
 
@@ -504,7 +508,15 @@ func (int M, int fn)
 }
 
 template<int PB> static void all_func (int M, int only)
-{ for (int fn = 0; fn < NF; fn++) if (only < 0 || only == fn) func<PB> (M, fn); }
+{
+  for (int fn = 0; fn < NF; fn++)
+    {
+#ifdef ULP_DIVONLY
+      if (fn != F_DIV && fn != G_CDIV) continue;
+#endif
+      if (only < 0 || only == fn) func<PB> (M, fn);
+    }
+}
 
 int
 main (int argc, char **argv)

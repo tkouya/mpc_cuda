@@ -1,0 +1,6 @@
+library,op,params,moduli,mp_precision,input_bits,N,reps,mean_ms,min_ms,std_ms,max_rel_err,mode,process
+MPRES-BLAS,gemv,64_32bit,64,960,960,256,1,47.010433,47.010433,0.000000,7.63e-289,native,4
+MPRES-BLAS,gemv,64_32bit,64,960,960,256,1,48.068481,48.068481,0.000000,7.63e-289,native,11
+MPRES-BLAS,gemv,64_32bit,64,960,960,256,1,45.096031,45.096031,0.000000,7.63e-289,native,12
+MPRES-BLAS,gemv,64_32bit,64,960,960,256,1,47.393921,47.393921,0.000000,7.63e-289,native,15
+MPRES-BLAS,gemv,64_32bit,64,960,960,256,1,48.042210,48.042210,0.000000,7.63e-289,native,19

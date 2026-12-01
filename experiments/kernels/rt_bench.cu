@@ -898,13 +898,27 @@ suite_slab (int prec)
   for (size_t kb = 4; kb <= 4096; kb *= 2)
     {
       size_t slab = kb * 1024;
-      if (slab >= pr)
+      /* the device stack/heap reservation (256 KB x max resident threads + 2 GB) can leave too
+         little memory for the largest slabs (H100: ~29 GB free); skip such sizes, do not abort */
+      if (g_arena) { cudaFree (g_arena); g_arena = 0; }
+      if (g_top) { cudaFree (g_top); g_top = 0; }
+      size_t fr = 0, tot = 0; cudaMemGetInfo (&fr, &tot);
+      if (slab >= pr && (size_t) 256 * 64 * slab > fr)
+        fprintf (stderr, "slab %zu KB: real_axpy skipped (arena %zu MB > free device memory %zu MB)\n",
+                 kb, (size_t) 256 * 64 * slab >> 20, fr >> 20);
+      else if (slab >= pr)
         {
           launch_setup (256 * 64, slab);
           St g = D.gpu_real (256, 64, &bad);
           emit ("real_axpy", "gpu", prec, D.n, 256, 64, 16384, slab, "arena", 0, g, bad, (long) pr);
         }
-      if (slab >= pc && slab <= 2048 * 1024)
+      if (g_arena) { cudaFree (g_arena); g_arena = 0; }
+      if (g_top) { cudaFree (g_top); g_top = 0; }
+      cudaMemGetInfo (&fr, &tot);
+      if (slab >= pc && slab <= 2048 * 1024 && (size_t) 256 * 32 * slab > fr)
+        fprintf (stderr, "slab %zu KB: cplx_axpy skipped (arena %zu MB > free device memory %zu MB)\n",
+                 kb, (size_t) 256 * 32 * slab >> 20, fr >> 20);
+      else if (slab >= pc && slab <= 2048 * 1024)
         {
           launch_setup (256 * 32, slab);
           St g = D.gpu_cplx (256, 32, &bad);

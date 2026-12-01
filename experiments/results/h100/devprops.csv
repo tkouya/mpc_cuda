@@ -1,0 +1,19 @@
+name,NVIDIA H100 NVL
+compute_capability,9.0
+multiProcessorCount,132
+maxThreadsPerMultiProcessor,2048
+maxBlocksPerMultiProcessor,32
+regsPerMultiprocessor,65536
+regsPerBlock,65536
+maxThreadsPerBlock,1024
+sharedMemPerMultiprocessor,233472
+sharedMemPerBlock,49152
+warpSize,32
+l2CacheSize,62914560
+totalGlobalMem,99949805568
+memGetInfo_total,99949805568
+memGetInfo_free,99383246848
+default_cudaLimitStackSize,1024
+default_cudaLimitMallocHeapSize,8388608
+unifiedAddressing,1
+integrated,0

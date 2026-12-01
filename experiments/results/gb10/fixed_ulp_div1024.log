@@ -1,0 +1,11 @@
+# fixed-precision layer check; reference: GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1; 20 OpenMP threads
+# CSV,machine,arith,type,inputs,PB,cases,mul_mismatch,add_mismatch,sub_mismatch
+# CSV,machine,func,function,class,PB,inputs,in_domain,not_correctly_rounded,error_ge_1ulp,max_ulp
+CSV,gb10,func,div,common,1024,100000,100000,0,0,0.5
+CSV,gb10,func,div,tiny,1024,100000,100000,0,0,0.499992
+CSV,gb10,func,div,large,1024,100000,100000,0,0,0.499998
+CSV,gb10,func,div,crit,1024,100000,100000,0,0,0.499998
+CSV,gb10,func,cdiv,common,1024,100000,100000,0,0,0.499998
+CSV,gb10,func,cdiv,tiny,1024,100000,100000,0,0,0.499997
+CSV,gb10,func,cdiv,large,1024,100000,100000,0,0,0.499995
+CSV,gb10,func,cdiv,crit,1024,100000,100000,0,0,0.499997

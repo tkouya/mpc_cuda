@@ -35,8 +35,8 @@ for m, _ in MACH:
 if not data:
     sys.exit("no root_throughput.csv found under " + root)
 
-plt.rcParams.update({"font.size": 11, "axes.labelsize": 11, "axes.titlesize": 11,
-                     "xtick.labelsize": 10, "ytick.labelsize": 10, "legend.fontsize": 10,
+plt.rcParams.update({"font.size": 13, "axes.labelsize": 13, "axes.titlesize": 11,
+                     "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12,
                      "pdf.fonttype": 42, "lines.linewidth": 1.6, "lines.markersize": 5.5})
 COL = {"fc": "#0072B2", "mpc": "#D55E00"}          # colour  = layer
 LAB = {"fc": "cu_fcomplex", "mpc": "cu_mpc"}
@@ -137,12 +137,14 @@ for i, mach in enumerate(machs):
                     pts.append((n, cpu[0]["ms_per_iter_min"] / impls[impl][0]["ms_per_iter_min"]))
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], color=cyc[k % len(cyc)], linestyle=ls,
-                        marker="o", label="%s vs CPU %s" % (LAB[impl], cfg.replace("_", " ")))
+                        marker="o", markersize=4, label=("CPU: " + cfg.replace("_", " ")) if impl == "fc" else None)
     ax.axhline(1.0, color="0.35", linewidth=0.9)
     ax.set_yscale("log"); ax.set_xticks(DEG); ax.set_xlabel("degree $n$")
     ax.set_title(dict(MACH)[mach] + ": Ehrlich\u2013Aberth, Wilkinson, 256 bits")
     ax.grid(True, which="major", color="0.85", linewidth=0.6)
-    ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    # colours: CPU configuration; solid: cu_fcomplex, dashed: cu_mpc (stated in the caption)
+    ax.tick_params(labelsize=10)
+    ax.legend(frameon=False, fontsize=10, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     if i == 0:
         ax.set_ylabel("speedup per iteration")
 fig.tight_layout()
